@@ -1,11 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { calculate } from '../../engine/WorkCalculator';
-import { getRecordByDate, getRecords, saveRecord, updateRecord } from '../../storage/LocalStorage';
+import {
+  deleteRecord,
+  getRecordByDate,
+  getRecords,
+  saveRecord,
+  updateRecord,
+} from '../../storage/LocalStorage';
 import { getSettings, saveSettings } from '../../storage/SettingsStorage';
 import type { DailyRecord } from '../../types/dailyRecord';
 import type { AppSettings } from '../../types/settings';
-import type { CarWork, ProductWork, VacationType } from '../../types/work';
+import type {
+  CarWork,
+  DayNightVacationType,
+  DayNightWorkDetails,
+  ProductAttendanceTime,
+  ProductWork,
+  VacationType,
+} from '../../types/work';
 import {
   getCurrentAnnualVacationRemaining,
   getCurrentAnnualVacationTarget,
@@ -17,7 +30,6 @@ import { getRecordAbsenceUnits } from '../../utils/absence';
 import {
   compactVacationUsages,
   createEmptyVacationUsages,
-  getActualUnhyuChange,
   getPrimaryVacationType,
   getRecordVacationUsages,
   getVacationUsageTotal,
@@ -25,6 +37,7 @@ import {
   vacationUsageTypes,
   type VacationUsageType,
 } from '../../utils/vacationUsage';
+import { applyRecordToSettings } from '../../utils/recordSettings';
 
 type Option<T> = {
   icon?: string;
@@ -52,6 +65,19 @@ const vacationOptions: Option<Exclude<VacationType, 'none'>>[] = [
   { icon: '💜', label: '특휴', value: 'special' },
   { icon: '🎂', label: '생휴', value: 'birthday' },
 ];
+
+const productAttendanceOptions: Option<ProductAttendanceTime>[] = [
+  { label: '주간', value: 'day' },
+  { label: '야간', value: 'night' },
+  { label: '주야', value: 'dayNight' },
+];
+
+const vacationLabels: Record<DayNightVacationType, string> = {
+  unhyu: '운휴',
+  ilhyu: '일휴',
+  special: '특휴',
+  birthday: '생휴',
+};
 
 function createRecordId() {
   if (crypto.randomUUID) {
@@ -112,6 +138,82 @@ function getDefaultVacationUsages(productWork: ProductWork, carWork: CarWork) {
   }
 
   return defaultUsages;
+}
+
+function getProductAttendanceTime(details?: DayNightWorkDetails) {
+  if (!details) return undefined;
+  if (details.day === 'product' && details.night === 'product') return 'dayNight';
+  if (details.day === 'product') return 'day';
+  if (details.night === 'product') return 'night';
+  return undefined;
+}
+
+function getVacationOrder(details?: DayNightWorkDetails): DayNightVacationType[] {
+  if (
+    !details ||
+    details.day === 'product' ||
+    details.night === 'product' ||
+    details.day === 'absence' ||
+    details.night === 'absence'
+  ) {
+    return [];
+  }
+  return [details.day, details.night];
+}
+
+function getSelectedVacationTypes(
+  usages: ReturnType<typeof createEmptyVacationUsages>,
+) {
+  return vacationUsageTypes.filter((type) => usages[type] > 0);
+}
+
+function createDayNightWorkDetails(
+  productWork: ProductWork,
+  carWork: CarWork,
+  attendanceTime: ProductAttendanceTime | undefined,
+  vacationUsages: ReturnType<typeof createEmptyVacationUsages>,
+  vacationOrder: DayNightVacationType[],
+  usesDayNightDetails: boolean,
+  absenceUnits: number,
+): DayNightWorkDetails | undefined {
+  if (productWork !== 'dayNight' || !usesDayNightDetails) return undefined;
+
+  if (carWork === 'product') {
+    if (attendanceTime === 'dayNight') return { day: 'product', night: 'product' };
+
+    const selectedTypes = getSelectedVacationTypes(vacationUsages);
+    if (attendanceTime && selectedTypes.length === 0 && absenceUnits === 1) {
+      return attendanceTime === 'day'
+        ? { day: 'product', night: 'absence' }
+        : { day: 'absence', night: 'product' };
+    }
+
+    if (!attendanceTime || selectedTypes.length !== 1 || vacationUsages[selectedTypes[0]] !== 1) {
+      return undefined;
+    }
+
+    return attendanceTime === 'day'
+      ? { day: 'product', night: selectedTypes[0] }
+      : { day: selectedTypes[0], night: 'product' };
+  }
+
+  if (carWork !== 'none' || getVacationUsageTotal(vacationUsages) !== 2) return undefined;
+
+  const selectedTypes = getSelectedVacationTypes(vacationUsages);
+  if (selectedTypes.length === 1 && vacationUsages[selectedTypes[0]] === 2) {
+    return { day: selectedTypes[0], night: selectedTypes[0] };
+  }
+
+  if (
+    selectedTypes.length === 2 &&
+    vacationOrder.length === 2 &&
+    selectedTypes.includes(vacationOrder[0]) &&
+    selectedTypes.includes(vacationOrder[1])
+  ) {
+    return { day: vacationOrder[0], night: vacationOrder[1] };
+  }
+
+  return undefined;
 }
 
 function getVacationTypeCapacity(
@@ -184,37 +286,6 @@ function getNextVacationUsages(
   return replacementUsages;
 }
 
-function applyRecordToSettings(settings: AppSettings, record: DailyRecord, direction: 1 | -1) {
-  const nextSettings = { ...settings };
-  const actualUnhyuChange = getActualUnhyuChange(record);
-
-  if (actualUnhyuChange > 0) {
-    nextSettings.currentUnhyu += actualUnhyuChange * direction;
-    return nextSettings;
-  }
-
-  if (record.difference >= 0 && actualUnhyuChange === 0) {
-    return nextSettings;
-  }
-
-  const usages = getRecordVacationUsages(record);
-
-  if (usages.unhyu > 0) {
-    nextSettings.currentUnhyu -= usages.unhyu * direction;
-  }
-
-  if (usages.ilhyu > 0) {
-    const target = getCurrentAnnualVacationTarget(record.date);
-    nextSettings[target] -= usages.ilhyu * direction;
-  }
-
-  if (usages.special > 0) {
-    nextSettings.specialVacation -= usages.special * direction;
-  }
-
-  return nextSettings;
-}
-
 function validateVacationBalance(
   settings: AppSettings,
   record: DailyRecord,
@@ -276,6 +347,15 @@ function WorkInputPage() {
   const [vacationUsages, setVacationUsages] = useState(() =>
     existingRecord ? getRecordVacationUsages(existingRecord) : createEmptyVacationUsages(),
   );
+  const [productAttendanceTime, setProductAttendanceTime] = useState<
+    ProductAttendanceTime | undefined
+  >(() => getProductAttendanceTime(existingRecord?.dayNightWork));
+  const [vacationOrder, setVacationOrder] = useState<DayNightVacationType[]>(() =>
+    getVacationOrder(existingRecord?.dayNightWork),
+  );
+  const [usesDayNightDetails, setUsesDayNightDetails] = useState(
+    () => existingRecord?.dayNightWork !== undefined,
+  );
   const [memo, setMemo] = useState(() => existingRecord?.memo ?? '');
   const [snackbarMessage, setSnackbarMessage] = useState('');
 
@@ -288,11 +368,38 @@ function WorkInputPage() {
     setVacationUsages(
       record ? getRecordVacationUsages(record) : createEmptyVacationUsages(),
     );
+    setProductAttendanceTime(getProductAttendanceTime(record?.dayNightWork));
+    setVacationOrder(getVacationOrder(record?.dayNightWork));
+    setUsesDayNightDetails(record?.dayNightWork !== undefined);
     setMemo(record?.memo ?? '');
   }, [date]);
 
   const settings = getSettings();
-  const calculation = useMemo(() => calculate(productWork, carWork), [productWork, carWork]);
+  const dayNightWork = useMemo(
+    () =>
+      createDayNightWorkDetails(
+        productWork,
+        carWork,
+        productAttendanceTime,
+        vacationUsages,
+        vacationOrder,
+        usesDayNightDetails,
+        absenceUnits,
+      ),
+    [
+      absenceUnits,
+      carWork,
+      productAttendanceTime,
+      productWork,
+      usesDayNightDetails,
+      vacationOrder,
+      vacationUsages,
+    ],
+  );
+  const calculation = useMemo(
+    () => calculate(productWork, carWork, dayNightWork),
+    [carWork, dayNightWork, productWork],
+  );
   const isSingleProductWork = productWork === 'day' || productWork === 'night';
   const isDayNightProductWork = productWork === 'dayNight';
   const canMarkSingleAbsence = isSingleProductWork;
@@ -307,8 +414,30 @@ function WorkInputPage() {
     : calculation;
   const isAutomaticUnhyuDeduction =
     productWork === 'dayNight' && carWork === 'overtime' && recordCalculation.difference < 0;
-  const needsVacation = recordCalculation.difference < 0 && !isAutomaticUnhyuDeduction;
-  const requiredVacation = needsVacation ? Math.abs(recordCalculation.difference) : 0;
+  const isDetailedProductWork =
+    productWork === 'dayNight' && carWork === 'product' && usesDayNightDetails;
+  const isExistingLegacyProductRecord =
+    existingRecord?.productWork === 'dayNight' &&
+    existingRecord.carWork === 'product' &&
+    existingRecord.dayNightWork === undefined &&
+    productWork === 'dayNight' &&
+    carWork === 'product';
+  const isPartialProductAttendance =
+    isDetailedProductWork &&
+    (productAttendanceTime === 'day' || productAttendanceTime === 'night');
+  const isDetailedVacationDay =
+    productWork === 'dayNight' && carWork === 'none' && usesDayNightDetails;
+  const needsVacation =
+    isPartialProductAttendance ||
+    isDetailedVacationDay ||
+    (recordCalculation.difference < 0 && !isAutomaticUnhyuDeduction);
+  const requiredVacation = isPartialProductAttendance
+    ? 1
+    : isDetailedVacationDay
+      ? 2
+      : needsVacation
+        ? Math.abs(recordCalculation.difference)
+        : 0;
   const selectedVacationTotal = getVacationUsageTotal(vacationUsages);
   const selectedTreatmentTotal = selectedVacationTotal + absenceUnits;
   const availableSpecialVacation =
@@ -316,6 +445,13 @@ function WorkInputPage() {
     (existingRecord ? getRecordVacationUsages(existingRecord).special : 0);
   const currentAnnualVacation = getCurrentAnnualVacationRemaining(settings, date);
   const totalUnhyu = getTotalUnhyu(settings);
+  const selectedVacationTypes = getSelectedVacationTypes(vacationUsages);
+  const vacationTitle =
+    isDetailedProductWork && productAttendanceTime === 'day'
+      ? '야간 휴가처리'
+      : isDetailedProductWork && productAttendanceTime === 'night'
+        ? '주간 휴가처리'
+        : '휴가처리';
   const navigateToDate = (nextDate: string) => {
     navigate(`/input?date=${nextDate}`);
   };
@@ -366,6 +502,9 @@ function WorkInputPage() {
     setProductWork(nextProductWork);
     setCarWork(nextCarWork);
     setAbsenceUnits(nextAbsenceUnits);
+    setProductAttendanceTime(undefined);
+    setVacationOrder([]);
+    setUsesDayNightDetails(false);
     setVacationUsages(
       isNextSingleProductWork && nextAbsenceUnits > 0
         ? createEmptyVacationUsages()
@@ -384,7 +523,24 @@ function WorkInputPage() {
 
     setCarWork(nextCarWork);
     setAbsenceUnits(0);
-    setVacationUsages(getDefaultVacationUsages(productWork, nextCarWork));
+    setProductAttendanceTime(undefined);
+    setVacationOrder([]);
+    setUsesDayNightDetails(false);
+    setVacationUsages(
+      productWork === 'dayNight' && nextCarWork === 'product'
+        ? createEmptyVacationUsages()
+        : getDefaultVacationUsages(productWork, nextCarWork),
+    );
+  };
+
+  const handleProductAttendanceSelect = (nextAttendanceTime: ProductAttendanceTime) => {
+    if (nextAttendanceTime === productAttendanceTime) return;
+
+    setProductAttendanceTime(nextAttendanceTime);
+    setUsesDayNightDetails(true);
+    setVacationOrder([]);
+    setVacationUsages(createEmptyVacationUsages());
+    setAbsenceUnits(0);
   };
 
   const handleVacationSelect = (type: VacationUsageType) => {
@@ -396,6 +552,23 @@ function WorkInputPage() {
     );
     const nextTotal = getVacationUsageTotal(nextUsages);
     setVacationUsages(nextUsages);
+    if (productWork === 'dayNight' && (carWork === 'none' || carWork === 'product')) {
+      setUsesDayNightDetails(true);
+    }
+    if (productWork === 'dayNight' && carWork === 'none') {
+      const selectedTypes = getSelectedVacationTypes(nextUsages);
+      setVacationOrder((currentOrder) => {
+        if (
+          selectedTypes.length === 2 &&
+          currentOrder.length === 2 &&
+          selectedTypes.includes(currentOrder[0]) &&
+          selectedTypes.includes(currentOrder[1])
+        ) {
+          return currentOrder;
+        }
+        return selectedTypes;
+      });
+    }
     if (absenceUnits > 0 && nextTotal + absenceUnits > requiredVacation) {
       setAbsenceUnits(Math.max(requiredVacation - nextTotal, 0));
     }
@@ -415,6 +588,9 @@ function WorkInputPage() {
       return;
     }
     if (carWork === 'product') {
+      if (absenceUnits === 0 && isPartialProductAttendance) {
+        setVacationUsages(createEmptyVacationUsages());
+      }
       setAbsenceUnits((units) => (units > 0 ? 0 : 1));
       return;
     }
@@ -430,6 +606,16 @@ function WorkInputPage() {
   };
 
   const handleSave = () => {
+    if (
+      productWork === 'dayNight' &&
+      carWork === 'product' &&
+      !productAttendanceTime &&
+      !isExistingLegacyProductRecord
+    ) {
+      showTemporaryMessage('제품 출근시간을 선택하세요.', setSnackbarMessage);
+      return;
+    }
+
     if (needsVacation && selectedTreatmentTotal !== requiredVacation) {
       showTemporaryMessage(
         `휴가 또는 결근 ${formatVacationUsage(requiredVacation)}일을 선택하세요.`,
@@ -458,6 +644,7 @@ function WorkInputPage() {
         ? getPrimaryVacationType(selectedVacationUsages)
         : 'none',
       vacationUsages: selectedVacationUsages,
+      dayNightWork,
       memo,
       createdAt: existingRecord?.createdAt ?? now,
       updatedAt: now,
@@ -491,6 +678,16 @@ function WorkInputPage() {
       setSnackbarMessage('');
       navigate('/');
     }, 700);
+  };
+
+  const handleDelete = () => {
+    if (!existingRecord) return;
+    if (!window.confirm('이 날짜의 기록을 삭제하시겠습니까?')) return;
+
+    const nextSettings = applyRecordToSettings(getSettings(), existingRecord, -1);
+    deleteRecord(existingRecord.id);
+    saveSettings(nextSettings);
+    navigate('/');
   };
 
   return (
@@ -596,6 +793,40 @@ function WorkInputPage() {
         </div>
       </section>
 
+      {productWork === 'dayNight' && carWork === 'product' ? (
+        <section
+          className="work-section work-choice-section compact-work-section"
+          aria-labelledby="product-attendance-title"
+        >
+          <div className="work-section-heading compact-heading">
+            <span className="section-icon-badge product" aria-hidden="true">
+              🕒
+            </span>
+            <div>
+              <h2 id="product-attendance-title">제품 출근시간</h2>
+              <span>실제 제품 출근 시간 선택</span>
+            </div>
+          </div>
+          <div className="work-option-grid work-card-grid three-option-grid">
+            {productAttendanceOptions.map((option) => (
+              <button
+                aria-pressed={productAttendanceTime === option.value}
+                className={
+                  productAttendanceTime === option.value
+                    ? 'work-option work-card-option selected'
+                    : 'work-option work-card-option'
+                }
+                key={option.value}
+                type="button"
+                onClick={() => handleProductAttendanceSelect(option.value)}
+              >
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {needsVacation ? (
         <section className="work-section work-choice-section" aria-labelledby="vacation-title">
           <div className="work-section-heading">
@@ -603,7 +834,7 @@ function WorkInputPage() {
               🌿
             </span>
             <div>
-              <h2 id="vacation-title">휴가처리</h2>
+              <h2 id="vacation-title">{vacationTitle}</h2>
               <span>
                 총 {formatVacationUsage(requiredVacation)}일 중{' '}
                 {formatVacationUsage(selectedVacationTotal)}일 선택
@@ -633,6 +864,30 @@ function WorkInputPage() {
               </button>
             ))}
           </div>
+          {isDetailedVacationDay && selectedVacationTypes.length === 2 ? (
+            <div className="vacation-order-picker" aria-label="주간 야간 휴가 순서">
+              <span>적용 순서</span>
+              <div>
+                {[selectedVacationTypes, [...selectedVacationTypes].reverse()].map(
+                  (order) => {
+                    const isSelected =
+                      vacationOrder[0] === order[0] && vacationOrder[1] === order[1];
+                    return (
+                      <button
+                        aria-pressed={isSelected}
+                        className={isSelected ? 'selected' : ''}
+                        key={`${order[0]}-${order[1]}`}
+                        type="button"
+                        onClick={() => setVacationOrder(order)}
+                      >
+                        주간 {vacationLabels[order[0]]} · 야간 {vacationLabels[order[1]]}
+                      </button>
+                    );
+                  },
+                )}
+              </div>
+            </div>
+          ) : null}
           <p className="vacation-selection-summary">
             {selectedTreatmentTotal === requiredVacation
               ? '선택 완료'
@@ -745,9 +1000,16 @@ function WorkInputPage() {
         </section>
       ) : null}
 
-      <button className="work-save-button" type="button" onClick={handleSave}>
-        저장
-      </button>
+      <div className={existingRecord ? 'work-record-actions editing' : 'work-record-actions'}>
+        {existingRecord ? (
+          <button className="work-delete-button" type="button" onClick={handleDelete}>
+            기록 삭제
+          </button>
+        ) : null}
+        <button className="work-save-button" type="button" onClick={handleSave}>
+          저장
+        </button>
+      </div>
 
       {snackbarMessage ? (
         <div className="snackbar" role="status">

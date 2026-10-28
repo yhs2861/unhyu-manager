@@ -133,14 +133,30 @@ function StatisticsPage() {
   const netUnhyu = unhyuIncrease - unhyuDecrease;
   const openingUnhyu = getMonthOpeningUnhyu(settings, records, selectedMonth);
   const totalUnhyu = getMonthClosingUnhyu(settings, records, selectedMonth);
-  const unhyuUsageRecords = monthlyRecords.filter(hasCountableUnhyuUsage);
-  const annualUseCount = monthlyRecords.filter((record) => hasVacationUsage(record, 'ilhyu')).length;
-  const specialUseCount = monthlyRecords.filter((record) =>
-    hasVacationUsage(record, 'special'),
-  ).length;
-  const birthdayUseCount = monthlyRecords.filter((record) =>
-    hasVacationUsage(record, 'birthday'),
-  ).length;
+  const getVacationUseCount = (
+    record: DailyRecord,
+    type: 'unhyu' | 'ilhyu' | 'special' | 'birthday',
+  ) => {
+    if (record.dayNightWork) return getRecordVacationUsages(record)[type];
+    if (type === 'unhyu') return hasCountableUnhyuUsage(record) ? 1 : 0;
+    return hasVacationUsage(record, type) ? 1 : 0;
+  };
+  const unhyuUseCount = monthlyRecords.reduce(
+    (total, record) => total + getVacationUseCount(record, 'unhyu'),
+    0,
+  );
+  const annualUseCount = monthlyRecords.reduce(
+    (total, record) => total + getVacationUseCount(record, 'ilhyu'),
+    0,
+  );
+  const specialUseCount = monthlyRecords.reduce(
+    (total, record) => total + getVacationUseCount(record, 'special'),
+    0,
+  );
+  const birthdayUseCount = monthlyRecords.reduce(
+    (total, record) => total + getVacationUseCount(record, 'birthday'),
+    0,
+  );
 
   const moveMonth = (monthOffset: number) => {
     const nextMonth = new Date(selectedYear, selectedMonthNumber - 1 + monthOffset, 1);
@@ -246,25 +262,27 @@ function StatisticsPage() {
           </span>
           <div>
             <span>휴가 사용</span>
-            <strong>{unhyuUsageRecords.length + annualUseCount + specialUseCount + birthdayUseCount}회</strong>
+            <strong>
+              {formatNumber(unhyuUseCount + annualUseCount + specialUseCount + birthdayUseCount)}회
+            </strong>
           </div>
         </div>
         <dl className="statistics-line-list">
           <div>
             <dt>운휴 사용</dt>
-            <dd>{unhyuUsageRecords.length}회</dd>
+            <dd>{formatNumber(unhyuUseCount)}회</dd>
           </div>
           <div>
             <dt>일휴 사용</dt>
-            <dd>{annualUseCount}회</dd>
+            <dd>{formatNumber(annualUseCount)}회</dd>
           </div>
           <div>
             <dt>특휴 사용</dt>
-            <dd>{specialUseCount}회</dd>
+            <dd>{formatNumber(specialUseCount)}회</dd>
           </div>
           <div>
             <dt>생휴 사용</dt>
-            <dd>{birthdayUseCount}회</dd>
+            <dd>{formatNumber(birthdayUseCount)}회</dd>
           </div>
           <div>
             <dt>결근</dt>

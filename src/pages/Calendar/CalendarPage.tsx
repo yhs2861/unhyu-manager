@@ -5,7 +5,7 @@ import { getRecords } from '../../storage/LocalStorage';
 import type { DailyRecord } from '../../types/dailyRecord';
 import { today } from '../../utils/date';
 import { getActualUnhyuChange, getRecordVacationUsages } from '../../utils/vacationUsage';
-import { getRecordAbsenceUnits } from '../../utils/absence';
+import type { DayNightWorkSlot } from '../../types/work';
 
 const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -21,6 +21,15 @@ const carWorkLabels: Record<DailyRecord['carWork'], string> = {
   product: '자동차 제품',
   day: '자동차 주간',
   overtime: '자동차 연장',
+};
+
+const dayNightSlotLabels: Record<DayNightWorkSlot, string> = {
+  product: '제품',
+  absence: '결근',
+  unhyu: '운휴',
+  ilhyu: '일휴',
+  special: '특휴',
+  birthday: '생휴',
 };
 
 type CalendarDay = {
@@ -76,7 +85,8 @@ function getRecordChange(record: DailyRecord) {
       badge.type !== 'productNight' &&
       badge.type !== 'productDayNight' &&
       badge.type !== 'productNone' &&
-      badge.type !== 'carWork',
+      badge.type !== 'carWork' &&
+      badge.type !== 'dayNightDetail',
   );
 
   if (badges.length > 0) {
@@ -100,6 +110,7 @@ type CalendarBadgeType =
   | 'productDayNight'
   | 'productNone'
   | 'carWork'
+  | 'dayNightDetail'
   | 'unhyu'
   | 'annual'
   | 'special'
@@ -135,7 +146,23 @@ function getProductBadge(productWork: DailyRecord['productWork']): CalendarDispl
   return null;
 }
 
-function getCarBadge(carWork: DailyRecord['carWork']): CalendarDisplayBadge | null {
+function getDayNightWorkLabel(record: DailyRecord) {
+  if (!record.dayNightWork) return '';
+  if (record.dayNightWork.day === 'product' && record.dayNightWork.night === 'product') {
+    return '제품';
+  }
+
+  return `${dayNightSlotLabels[record.dayNightWork.day]}/${
+    dayNightSlotLabels[record.dayNightWork.night]
+  }`;
+}
+
+function getCarBadge(record: DailyRecord): CalendarDisplayBadge | null {
+  if (record.dayNightWork) {
+    return { label: getDayNightWorkLabel(record), type: 'dayNightDetail' };
+  }
+
+  const { carWork } = record;
   if (carWork === 'product') {
     return { label: '제품', type: 'carWork' };
   }
@@ -192,7 +219,7 @@ function getUnhyuChangeBadge(record: DailyRecord): CalendarDisplayBadge | null {
 function getCalendarDisplayBadges(record: DailyRecord): CalendarDisplayBadge[] {
   const badges: CalendarDisplayBadge[] = [];
   const productBadge = getProductBadge(record.productWork);
-  const carBadge = getCarBadge(record.carWork);
+  const carBadge = getCarBadge(record);
   const unhyuChangeBadge = getUnhyuChangeBadge(record);
 
   if (productBadge) {
@@ -203,11 +230,8 @@ function getCalendarDisplayBadges(record: DailyRecord): CalendarDisplayBadge[] {
     badges.push(carBadge);
   }
 
-  badges.push(...getVacationBadges(record));
-
-  const absenceUnits = getRecordAbsenceUnits(record);
-  if (absenceUnits > 0) {
-    badges.push({ label: `결근${formatUsageCount(absenceUnits)}`, type: 'absence' });
+  if (!record.dayNightWork) {
+    badges.push(...getVacationBadges(record));
   }
 
   if (unhyuChangeBadge) {
@@ -225,9 +249,12 @@ function getChangeBadges(record: DailyRecord) {
 
 function getRecordAriaLabel(date: string, record: DailyRecord) {
   const change = getRecordChange(record);
+  const carLabel = record.dayNightWork
+    ? `자동차 ${getDayNightWorkLabel(record)}`
+    : carWorkLabels[record.carWork];
 
   return `${date} 기록, ${productWorkLabels[record.productWork]}, ${
-    carWorkLabels[record.carWork]
+    carLabel
   }, ${change.label}`;
 }
 

@@ -1,4 +1,10 @@
-import type { CarWork, ProductWork, VacationType, VacationUsages } from './work';
+import type {
+  CarWork,
+  DayNightWorkDetails,
+  ProductWork,
+  VacationType,
+  VacationUsages,
+} from './work';
 
 export interface DailyRecord {
   id: string;
@@ -12,6 +18,7 @@ export interface DailyRecord {
   absenceUnits?: number;
   vacationType: VacationType;
   vacationUsages?: VacationUsages;
+  dayNightWork?: DayNightWorkDetails;
   memo: string;
   createdAt: string;
   updatedAt: string;

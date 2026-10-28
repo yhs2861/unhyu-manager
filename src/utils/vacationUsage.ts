@@ -37,15 +37,19 @@ export function getVacationUsageTotal(usages: VacationUsages) {
 
 export function getRecordVacationUsages(record: DailyRecord): Required<VacationUsages> {
   const usages = createEmptyVacationUsages();
+  const normalizedSavedUsages = normalizeVacationUsages(record.vacationUsages);
+
+  // Explicit usages are authoritative for new day/night detail records. Their
+  // recognized car score can be 2 even when a paid vacation was used.
+  if (
+    (record.dayNightWork !== undefined || record.difference < 0) &&
+    getVacationUsageTotal(normalizedSavedUsages) > 0
+  ) {
+    return normalizedSavedUsages;
+  }
 
   if (record.difference >= 0) {
     return usages;
-  }
-
-  const normalizedSavedUsages = normalizeVacationUsages(record.vacationUsages);
-
-  if (getVacationUsageTotal(normalizedSavedUsages) > 0) {
-    return normalizedSavedUsages;
   }
 
   // Legacy absence-only records never consumed vacation. Composite records carry
@@ -78,6 +82,11 @@ export function getRecordVacationUsages(record: DailyRecord): Required<VacationU
 }
 
 export function getActualUnhyuChange(record: DailyRecord) {
+  if (record.dayNightWork) {
+    const unhyuUsage = getRecordVacationUsages(record).unhyu;
+    return unhyuUsage > 0 ? -unhyuUsage : 0;
+  }
+
   if (record.difference > 0) {
     return record.difference;
   }

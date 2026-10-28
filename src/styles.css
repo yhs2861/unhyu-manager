@@ -1184,6 +1184,19 @@ h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.three-option-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compact-work-section {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.compact-heading {
+  margin-bottom: 8px;
+}
+
 .work-card-grid {
   gap: 6px;
 }
@@ -1283,6 +1296,74 @@ h3 {
   font-size: 0.82rem;
   font-weight: 900;
   text-align: center;
+}
+
+.vacation-order-picker {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.vacation-order-picker > span {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.vacation-order-picker > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vacation-order-picker button {
+  min-height: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 5px 6px;
+  color: #475569;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.vacation-order-picker button.selected {
+  border-color: #60a5fa;
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.work-record-actions {
+  position: sticky;
+  z-index: 20;
+  bottom: 78px;
+  display: grid;
+  gap: 8px;
+}
+
+.work-record-actions.editing {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.work-record-actions .work-save-button,
+.work-delete-button {
+  width: 100%;
+}
+
+.work-record-actions .work-save-button {
+  position: static;
+}
+
+.work-delete-button {
+  min-height: var(--button-height);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-card);
+  color: #b91c1c;
+  background: #fff1f2;
+  font: inherit;
+  font-weight: 900;
 }
 
 .absence-section {
@@ -1860,6 +1941,16 @@ h3 {
 .calendar-record-pill.carWork {
   color: #c2410c;
   background: #ffedd5;
+}
+
+.calendar-record-pill.dayNightDetail {
+  max-width: calc(100% - 2px);
+  padding-right: 3px;
+  padding-left: 3px;
+  color: #9a3412;
+  background: #ffedd5;
+  font-size: clamp(0.46rem, 1.65vw, 0.61rem);
+  letter-spacing: -0.035em;
 }
 
 .calendar-record-pill.productNone {

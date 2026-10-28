@@ -1,4 +1,10 @@
-import type { CarWork, ProductWork, WorkCalculationResult } from '../types/work';
+import type {
+  CarWork,
+  DayNightWorkDetails,
+  DayNightWorkSlot,
+  ProductWork,
+  WorkCalculationResult,
+} from '../types/work';
 
 const productDockPoints: Record<ProductWork, number> = {
   none: 0,
@@ -13,9 +19,25 @@ const carDockPoints: Record<Exclude<CarWork, 'product'>, number> = {
   overtime: 1.5,
 };
 
-export function calculate(product: ProductWork, car: CarWork): WorkCalculationResult {
+function getDayNightSlotPoint(slot: DayNightWorkSlot) {
+  return slot === 'unhyu' || slot === 'absence' ? 0 : 1;
+}
+
+export function calculate(
+  product: ProductWork,
+  car: CarWork,
+  dayNightWork?: DayNightWorkDetails,
+): WorkCalculationResult {
   const productPoint = productDockPoints[product];
-  const carPoint = car === 'product' ? productPoint : carDockPoints[car];
+  const usesDayNightDetails =
+    product === 'dayNight' &&
+    (car === 'product' || car === 'none') &&
+    dayNightWork !== undefined;
+  const carPoint = usesDayNightDetails
+    ? getDayNightSlotPoint(dayNightWork.day) + getDayNightSlotPoint(dayNightWork.night)
+    : car === 'product'
+      ? productPoint
+      : carDockPoints[car];
 
   return {
     productPoint,

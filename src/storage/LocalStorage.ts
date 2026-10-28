@@ -1,8 +1,35 @@
 import type { DailyRecord } from '../types/dailyRecord';
 import { compactVacationUsages } from '../utils/vacationUsage';
 import { normalizeAbsenceUnits } from '../utils/absence';
+import type { DayNightWorkDetails, DayNightWorkSlot } from '../types/work';
 
 const STORAGE_KEY = 'unhyu-manager-records';
+
+const dayNightWorkSlots: DayNightWorkSlot[] = [
+  'product',
+  'absence',
+  'unhyu',
+  'ilhyu',
+  'special',
+  'birthday',
+];
+
+function normalizeDayNightWork(value: unknown): DayNightWorkDetails | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const details = value as Partial<DayNightWorkDetails>;
+  if (!details.day || !details.night) {
+    return undefined;
+  }
+
+  if (!dayNightWorkSlots.includes(details.day) || !dayNightWorkSlots.includes(details.night)) {
+    return undefined;
+  }
+
+  return { day: details.day, night: details.night };
+}
 
 function readRecords(): DailyRecord[] {
   let storedValue: string | null;
@@ -30,6 +57,7 @@ function readRecords(): DailyRecord[] {
       absence: record.absence === true,
       absenceUnits: normalizeAbsenceUnits(record.absenceUnits),
       vacationUsages: compactVacationUsages(record.vacationUsages),
+      dayNightWork: normalizeDayNightWork(record.dayNightWork),
     }));
   } catch {
     return [];
@@ -46,6 +74,7 @@ function normalizeRecords(records: DailyRecord[]) {
     absence: record.absence === true,
     absenceUnits: normalizeAbsenceUnits(record.absenceUnits),
     vacationUsages: compactVacationUsages(record.vacationUsages),
+    dayNightWork: normalizeDayNightWork(record.dayNightWork),
   }));
 }
 
