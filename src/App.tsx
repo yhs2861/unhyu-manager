@@ -46,17 +46,36 @@ function App() {
   if (showSplash) {
     return (
       <main className="splash-screen" aria-label="앱 시작 화면">
-        <div className="splash-logo-wrap">
-          <img
-            alt="회사 마크"
-            className="splash-company-logo"
-            src={`${import.meta.env.BASE_URL}branding/company-mark-color.png`}
-          />
-        </div>
-        <div className="splash-copy">
-          <h1>운휴매니저</h1>
-          <p>광양항 근태관리</p>
-          <span>Version {APP_VERSION}</span>
+        <div className="splash-layout">
+          <div className="splash-hero">
+            <div className="splash-photo">
+              <img
+                alt=""
+                className="splash-carrier-photo"
+                fetchPriority="high"
+                src={`${import.meta.env.BASE_URL}branding/gwangyang-car-carrier-v1.webp`}
+                width={1448}
+                height={1086}
+              />
+            </div>
+            <p className="splash-ship-caption">PURE CAR &amp; TRUCK CARRIER</p>
+          </div>
+          <div className="splash-brand">
+            <p className="splash-port-label">GWANGYANG PORT</p>
+            <div className="splash-logo-wrap">
+              <img
+                alt="KFTWU Gwang Yang"
+                className="splash-company-logo"
+                src={`${import.meta.env.BASE_URL}branding/company-mark-color.png`}
+              />
+            </div>
+            <div className="splash-copy">
+              <h1>운휴매니저</h1>
+              <p>광양항 근태관리</p>
+            </div>
+            <div className="splash-accent" aria-hidden="true"><i /><i /><i /></div>
+          </div>
+          <p className="splash-version">Version {APP_VERSION}</p>
         </div>
       </main>
     );

@@ -7,6 +7,7 @@ const APP_SHELL = [
   `${BASE_PATH}icons/unhyu-app-icon-v5-maskable-512.png`,
   `${BASE_PATH}icons/unhyu-apple-touch-icon-v5.png`,
   `${BASE_PATH}branding/company-mark-color.png`,
+  `${BASE_PATH}branding/gwangyang-car-carrier-v1.webp`,
 ];
 
 self.addEventListener('install', (event) => {
