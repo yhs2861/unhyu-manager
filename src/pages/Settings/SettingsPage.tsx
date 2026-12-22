@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_VERSION } from '../../appVersion';
-import { getRecords, replaceRecords } from '../../storage/LocalStorage';
+import { getRecords } from '../../storage/LocalStorage';
+import { BackupValidationError, restoreBackup, validateBackup, type BackupFile } from '../../storage/backup';
+import { withDataWrite } from '../../storage/dataWrite';
 import { getSettings, resetSettings, saveSettings } from '../../storage/SettingsStorage';
-import { getSummaries, replaceSummaries } from '../../storage/SummaryStorage';
-import type { DailyRecord } from '../../types/dailyRecord';
-import type { MonthlySummary } from '../../types/monthlySummary';
+import { getSummaries } from '../../storage/SummaryStorage';
 import type { AppSettings } from '../../types/settings';
 import {
   getCurrentAnnualVacationLabel,
@@ -39,31 +39,6 @@ const settingsFields: SettingsField[] = [
 
 const workSettingFields = settingsFields.slice(0, 5);
 const vacationSettingFields = settingsFields.slice(5);
-
-type BackupFile = {
-  version: string;
-  exportedAt: string;
-  settings: AppSettings;
-  records: DailyRecord[];
-  summary: MonthlySummary[];
-};
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isBackupFile(value: unknown): value is BackupFile {
-  if (!isObject(value)) {
-    return false;
-  }
-
-  return (
-    Boolean(value.version) &&
-    isObject(value.settings) &&
-    Array.isArray(value.records) &&
-    Array.isArray(value.summary)
-  );
-}
 
 function SettingsPage() {
   const navigate = useNavigate();
@@ -181,12 +156,7 @@ function SettingsPage() {
 
   const handleRestoreFile = async (file: File) => {
     try {
-      const backup = JSON.parse(await file.text());
-
-      if (!isBackupFile(backup)) {
-        showMessage('올바른 백업 파일이 아닙니다.');
-        return;
-      }
+      const backup = validateBackup(JSON.parse(await file.text()));
 
       const shouldRestore = window.confirm(
         '기존 데이터가 모두 백업 파일 내용으로 교체됩니다. 복원하시겠습니까?',
@@ -196,17 +166,17 @@ function SettingsPage() {
         return;
       }
 
-      const restoredSettings = saveSettings(backup.settings, backup.records);
-      replaceRecords(backup.records);
-      replaceSummaries(backup.summary);
+      const restoredSettings = await withDataWrite(() => restoreBackup(backup));
       setSettings(restoredSettings);
       setSettingsForm(createSettingsForm(restoredSettings, editingDate));
       setMessage('복원이 완료되었습니다.');
       window.setTimeout(() => {
         navigate('/');
       }, 700);
-    } catch {
-      showMessage('올바른 백업 파일이 아닙니다.');
+    } catch (error) {
+      showMessage(error instanceof BackupValidationError ? error.message
+        : error instanceof SyntaxError ? '올바른 백업 파일이 아닙니다. 기존 데이터는 변경하지 않았습니다.'
+        : '백업을 복원하지 못했습니다. 저장 공간과 기존 기록을 확인해 주세요.');
     }
   };
 

@@ -7,7 +7,7 @@ import {
 import { getRecordVacationUsages } from '../utils/vacationUsage';
 import { getRecords } from './LocalStorage';
 
-const STORAGE_KEY = 'unhyu-manager-settings';
+export const SETTINGS_STORAGE_KEY = 'unhyu-manager-settings';
 
 const defaultSettings: AppSettings = {
   isSetupCompleted: false,
@@ -86,7 +86,7 @@ export function getSettings() {
   let storedValue: string | null;
 
   try {
-    storedValue = localStorage.getItem(STORAGE_KEY);
+    storedValue = localStorage.getItem(SETTINGS_STORAGE_KEY);
   } catch (error) {
     console.error('[Storage] Unable to read settings:', error);
     return defaultSettings;
@@ -109,7 +109,7 @@ export function getSettings() {
 
 export function saveSettings(settings: AppSettings, backupRecords?: DailyRecord[]) {
   const nextSettings = normalizeSettings(settings, backupRecords ? () => backupRecords : getRecords);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSettings));
+  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(nextSettings));
   return nextSettings;
 }
 

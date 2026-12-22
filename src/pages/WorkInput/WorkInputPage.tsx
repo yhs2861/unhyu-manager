@@ -5,10 +5,12 @@ import {
   deleteRecord,
   getRecordByDate,
   getRecords,
+  RECORDS_STORAGE_KEY,
   saveRecord,
   updateRecord,
 } from '../../storage/LocalStorage';
-import { getSettings, saveSettings } from '../../storage/SettingsStorage';
+import { getSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../../storage/SettingsStorage';
+import { withDataWrite, withStorageRollback } from '../../storage/dataWrite';
 import type { DailyRecord } from '../../types/dailyRecord';
 import type { AppSettings } from '../../types/settings';
 import type {
@@ -602,7 +604,7 @@ function WorkInputPage() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (
       productWork === 'dayNight' &&
       carWork === 'product' &&
@@ -647,28 +649,38 @@ function WorkInputPage() {
       updatedAt: now,
     };
 
-    const currentSettings = getSettings();
-    const records = getRecords();
-    const revertedSettings = existingRecord
-      ? applyRecordToSettings(currentSettings, existingRecord, -1)
-      : currentSettings;
-    const validationMessage = validateVacationBalance(revertedSettings, record, records);
-
-    if (validationMessage) {
-      showTemporaryMessage(validationMessage, setSnackbarMessage);
+    try {
+      const message = await withDataWrite(() => {
+        const records = getRecords();
+        const currentRecord = records.find((item) => item.date === date);
+        if (existingRecord
+          ? JSON.stringify(currentRecord) !== JSON.stringify(existingRecord)
+          : currentRecord !== undefined) {
+          return '다른 화면에서 이 날짜의 기록이 변경됐습니다. 화면을 다시 열고 확인해 주세요.';
+        }
+        const currentSettings = getSettings();
+        const revertedSettings = currentRecord
+          ? applyRecordToSettings(currentSettings, currentRecord, -1)
+          : currentSettings;
+        const validationMessage = validateVacationBalance(revertedSettings, record, records);
+        if (validationMessage) return validationMessage;
+        const nextSettings = applyRecordToSettings(revertedSettings, record, 1);
+        withStorageRollback([RECORDS_STORAGE_KEY, SETTINGS_STORAGE_KEY], () => {
+          if (currentRecord) updateRecord(record);
+          else saveRecord(record);
+          saveSettings(nextSettings);
+        });
+        return '';
+      });
+      if (message) {
+        showTemporaryMessage(message, setSnackbarMessage);
+        return;
+      }
+      setExistingRecord(getRecordByDate(date));
+    } catch {
+      showTemporaryMessage('저장하지 못했습니다. 저장 공간과 기존 기록을 확인해 주세요.', setSnackbarMessage);
       return;
     }
-
-    const nextSettings = applyRecordToSettings(revertedSettings, record, 1);
-
-    if (existingRecord) {
-      updateRecord(record);
-    } else {
-      saveRecord(record);
-    }
-
-    saveSettings(nextSettings);
-    setExistingRecord(record);
 
     setSnackbarMessage('저장되었습니다.');
     window.setTimeout(() => {
@@ -677,14 +689,31 @@ function WorkInputPage() {
     }, 700);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!existingRecord) return;
     if (!window.confirm('이 날짜의 기록을 삭제하시겠습니까?')) return;
 
-    const nextSettings = applyRecordToSettings(getSettings(), existingRecord, -1);
-    deleteRecord(existingRecord.id);
-    saveSettings(nextSettings);
-    navigate('/');
+    try {
+      const removed = await withDataWrite(() => {
+        const currentRecord = getRecordByDate(date);
+        if (JSON.stringify(currentRecord) !== JSON.stringify(existingRecord)) {
+          return false;
+        }
+        const nextSettings = applyRecordToSettings(getSettings(), existingRecord, -1);
+        withStorageRollback([RECORDS_STORAGE_KEY, SETTINGS_STORAGE_KEY], () => {
+          deleteRecord(existingRecord.id);
+          saveSettings(nextSettings);
+        });
+        return true;
+      });
+      if (!removed) {
+        showTemporaryMessage('다른 화면에서 이 날짜의 기록이 변경됐습니다. 화면을 다시 열고 확인해 주세요.', setSnackbarMessage);
+        return;
+      }
+      navigate('/');
+    } catch {
+      showTemporaryMessage('삭제하지 못했습니다. 저장 공간과 기존 기록을 확인해 주세요.', setSnackbarMessage);
+    }
   };
 
   return (

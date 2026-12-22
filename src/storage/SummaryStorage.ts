@@ -1,12 +1,12 @@
 import type { MonthlySummary } from '../types/monthlySummary';
 
-const STORAGE_KEY = 'unhyu-manager-monthly-summaries';
+export const SUMMARIES_STORAGE_KEY = 'unhyu-manager-monthly-summaries';
 
 function readSummaries(): MonthlySummary[] {
   let storedValue: string | null;
 
   try {
-    storedValue = localStorage.getItem(STORAGE_KEY);
+    storedValue = localStorage.getItem(SUMMARIES_STORAGE_KEY);
   } catch (error) {
     console.error('[Storage] Unable to read summaries:', error);
     return [];
@@ -25,7 +25,7 @@ function readSummaries(): MonthlySummary[] {
 }
 
 function writeSummaries(summaries: MonthlySummary[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(summaries));
+  localStorage.setItem(SUMMARIES_STORAGE_KEY, JSON.stringify(summaries));
 }
 
 export function getSummaries() {

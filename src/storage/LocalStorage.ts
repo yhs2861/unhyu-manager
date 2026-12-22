@@ -3,7 +3,7 @@ import { compactVacationUsages } from '../utils/vacationUsage';
 import { normalizeAbsenceUnits } from '../utils/absence';
 import type { DayNightWorkDetails, DayNightWorkSlot } from '../types/work';
 
-const STORAGE_KEY = 'unhyu-manager-records';
+export const RECORDS_STORAGE_KEY = 'unhyu-manager-records';
 
 const dayNightWorkSlots: DayNightWorkSlot[] = [
   'product',
@@ -35,7 +35,7 @@ function readRecords(): DailyRecord[] {
   let storedValue: string | null;
 
   try {
-    storedValue = localStorage.getItem(STORAGE_KEY);
+    storedValue = localStorage.getItem(RECORDS_STORAGE_KEY);
   } catch (error) {
     console.error('[Storage] Unable to read records:', error);
     return [];
@@ -65,7 +65,7 @@ function readRecords(): DailyRecord[] {
 }
 
 function writeRecords(records: DailyRecord[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
 }
 
 function normalizeRecords(records: DailyRecord[]) {
@@ -80,6 +80,9 @@ function normalizeRecords(records: DailyRecord[]) {
 
 export function saveRecord(record: DailyRecord) {
   const records = readRecords();
+  if (records.some((item) => item.date === record.date || item.id === record.id)) {
+    throw new Error('A record for this date already exists.');
+  }
   writeRecords([...records, record]);
   return record;
 }
