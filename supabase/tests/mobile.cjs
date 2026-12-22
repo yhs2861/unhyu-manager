@@ -52,6 +52,27 @@ const waitRows=async count=>{for(let i=0;i<80;i++){if(rows.length===count)return
   const page=await ctx.newPage();page.setDefaultTimeout(12000);
   return {ctx,page};
  }
+ async function restoreFresh(name, expectedMemo, snapshotCount){
+  const {ctx,page}=await device(name);
+  try{
+   await goto(page,'cloud-backup');
+   assert.equal(await read(page,rk),null,'new browser must start without records');
+   await login(page,A);
+   await button(page,'내 백업 조회').click();
+   await button(page,'이 백업 복원').first().waitFor();
+   assert.equal(await button(page,'이 백업 복원').count(),snapshotCount);
+   assert.equal(await read(page,rk),null,'login and listing must not restore automatically');
+   page.once('dialog',dialog=>dialog.accept());
+   await button(page,'이 백업 복원').first().click();
+   await page.locator('.home-vacation-grid').waitFor();
+   const records=await read(page,rk), restored=await read(page,sk);
+   assert.equal(records.length,1);
+   assert.equal(records[0].date,day);
+   assert.equal(records[0].memo,expectedMemo);
+   for(const key of ['firstHalfAnnual','secondHalfAnnual','birthdayMonth','birthdayDay']) assert.equal(restored[key],settings[key],key);
+   assert.equal(rows.length,snapshotCount,'restoring must not create a new backup');
+  }finally{await ctx.close();}
+ }
  try{
  const iphone=await device('iPhone 13',true), p=iphone.page;
  await goto(p,'cloud-backup'); await login(p,A);
@@ -72,6 +93,9 @@ const waitRows=async count=>{for(let i=0;i<80;i++){if(rows.length===count)return
  assert.equal(rows[0].payload.records[0].memo,'오프라인 수정');
  console.log('PASS: opt-in initial upload, offline local save, reconnect uploads latest snapshot');
 
+ await restoreFresh('iPhone 13','오프라인 수정',2);
+ console.log('PASS: iPhone -> fresh iPhone, latest records and settings restored');
+
  const android=await device('Pixel 7'), d=android.page;
  await goto(d,'cloud-backup');await login(d,A);
  await button(d,'내 백업 조회').click();
@@ -90,6 +114,9 @@ const waitRows=async count=>{for(let i=0;i<80;i++){if(rows.length===count)return
  await d.getByRole('textbox',{name:'메모'}).fill('안드로이드 수정');
  await button(d,'저장').click();
  await waitRows(4);
+
+ await restoreFresh('Pixel 7','안드로이드 수정',4);
+ console.log('PASS: Android -> fresh Android, latest records and settings restored');
 
  const fresh=await device('iPhone 13'), n=fresh.page;
  await goto(n,'cloud-backup');await login(n,A);await button(n,'내 백업 조회').click();
