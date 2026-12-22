@@ -1,9 +1,10 @@
-export interface AppSettings {
+export type AnnualVacationBalances = { firstHalfAnnual: number; secondHalfAnnual: number };
+
+export interface AppSettings extends AnnualVacationBalances {
   isSetupCompleted: boolean;
   carryOverUnhyu: number;
   currentUnhyu: number;
-  firstHalfAnnual: number;
-  secondHalfAnnual: number;
+  annualVacationByYear?: Record<string, AnnualVacationBalances>;
   specialVacation: number;
   birthdayCalendarType: 'solar' | 'lunar';
   birthdayMonth: number;

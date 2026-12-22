@@ -21,7 +21,6 @@ import type {
 } from '../../types/work';
 import {
   getCurrentAnnualVacationRemaining,
-  getCurrentAnnualVacationTarget,
 } from '../../utils/annualVacation';
 import { hasBirthdayVacationRecord, isBirthdayVacationMonth } from '../../utils/birthdayVacation';
 import { addDays, formatDateWithWeekday, today } from '../../utils/date';
@@ -306,9 +305,7 @@ function validateVacationBalance(
   }
 
   if (usages.ilhyu > 0) {
-    const target = getCurrentAnnualVacationTarget(record.date);
-
-    if (settings[target] < usages.ilhyu) {
+    if (getCurrentAnnualVacationRemaining(settings, record.date) < usages.ilhyu) {
       return '일휴가 없습니다.';
     }
   }

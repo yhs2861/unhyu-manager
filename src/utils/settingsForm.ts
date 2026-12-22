@@ -1,18 +1,20 @@
 import type { AppSettings } from '../types/settings';
+import { getAnnualVacationBalances, setAnnualVacationBalances } from './annualVacation';
 
 export type NumericSettingsKey = Exclude<
   keyof AppSettings,
-  'isSetupCompleted' | 'birthdayCalendarType' | 'birthdayLeapMonth'
+  'isSetupCompleted' | 'birthdayCalendarType' | 'birthdayLeapMonth' | 'annualVacationByYear'
 >;
 
 export type SettingsFormState = Record<NumericSettingsKey, string>;
 
-export function createSettingsForm(settings: AppSettings): SettingsFormState {
+export function createSettingsForm(settings: AppSettings, date: string): SettingsFormState {
+  const balances = getAnnualVacationBalances(settings, date);
   return {
     carryOverUnhyu: String(settings.carryOverUnhyu),
     currentUnhyu: String(settings.currentUnhyu),
-    firstHalfAnnual: String(settings.firstHalfAnnual),
-    secondHalfAnnual: String(settings.secondHalfAnnual),
+    firstHalfAnnual: String(balances.firstHalfAnnual),
+    secondHalfAnnual: String(balances.secondHalfAnnual),
     specialVacation: String(settings.specialVacation),
     birthdayMonth: String(settings.birthdayMonth),
     birthdayDay: String(settings.birthdayDay),
@@ -31,17 +33,18 @@ export function toSettingsNumber(value: string) {
   return Number.isFinite(parsedValue) ? parsedValue : 0;
 }
 
-export function formToSettings(form: SettingsFormState, baseSettings: AppSettings): AppSettings {
-  return {
+export function formToSettings(form: SettingsFormState, baseSettings: AppSettings, date: string): AppSettings {
+  return setAnnualVacationBalances({
     ...baseSettings,
     carryOverUnhyu: toSettingsNumber(form.carryOverUnhyu),
     currentUnhyu: toSettingsNumber(form.currentUnhyu),
-    firstHalfAnnual: toSettingsNumber(form.firstHalfAnnual),
-    secondHalfAnnual: toSettingsNumber(form.secondHalfAnnual),
     specialVacation: toSettingsNumber(form.specialVacation),
     birthdayMonth: toSettingsNumber(form.birthdayMonth),
     birthdayDay: toSettingsNumber(form.birthdayDay),
-  };
+  }, {
+    firstHalfAnnual: toSettingsNumber(form.firstHalfAnnual),
+    secondHalfAnnual: toSettingsNumber(form.secondHalfAnnual),
+  }, date);
 }
 
 export function clearZeroOnFocus(value: string) {

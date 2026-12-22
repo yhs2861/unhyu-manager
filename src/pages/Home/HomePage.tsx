@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getRecords } from '../../storage/LocalStorage';
 import { getSettings } from '../../storage/SettingsStorage';
@@ -62,7 +63,25 @@ function HomePage() {
   const navigate = useNavigate();
   const records = getRecords();
   const settings = getSettings();
-  const todayDate = today();
+  const [todayDate, setTodayDate] = useState(today);
+  useEffect(() => {
+    let timer: number;
+    const refreshDate = () => {
+      window.clearTimeout(timer);
+      setTodayDate(today());
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 20);
+      timer = window.setTimeout(refreshDate, midnight.getTime() - Date.now());
+    };
+    refreshDate();
+    window.addEventListener('focus', refreshDate);
+    document.addEventListener('visibilitychange', refreshDate);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', refreshDate);
+      document.removeEventListener('visibilitychange', refreshDate);
+    };
+  }, []);
   const currentMonth = monthKey(todayDate);
   const todayRecord = records.find((record) => record.date === todayDate);
   const monthlyRecords = records.filter((record) => monthKey(record.date) === currentMonth);

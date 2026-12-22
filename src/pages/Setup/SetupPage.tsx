@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSettings, saveSettings } from '../../storage/SettingsStorage';
+import { today } from '../../utils/date';
 import type { AppSettings } from '../../types/settings';
 import {
   clearZeroOnFocus,
@@ -70,8 +71,9 @@ function getInitialSettings(): AppSettings {
 
 function SetupPage() {
   const navigate = useNavigate();
+  const [editingDate] = useState(today);
   const [baseSettings] = useState<AppSettings>(() => getInitialSettings());
-  const [settingsForm, setSettingsForm] = useState(() => createSettingsForm(baseSettings));
+  const [settingsForm, setSettingsForm] = useState(() => createSettingsForm(baseSettings, editingDate));
 
   const handleChange = (key: NumericSettingsKey, value: string) => {
     setSettingsForm((previousSettings) => ({
@@ -96,7 +98,7 @@ function SetupPage() {
 
   const handleSave = () => {
     saveSettings({
-      ...formToSettings(settingsForm, baseSettings),
+      ...formToSettings(settingsForm, baseSettings, editingDate),
       isSetupCompleted: true,
     });
     navigate('/', { replace: true });

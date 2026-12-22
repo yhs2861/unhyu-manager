@@ -1,4 +1,11 @@
-import type { AppSettings } from '../types/settings';
+import type { DailyRecord } from '../types/dailyRecord';
+import type { AnnualVacationBalances, AppSettings } from '../types/settings';
+import {
+  defaultAnnualVacationDays, getCurrentAnnualVacationTarget,
+  getTrackedAnnualVacationYear, setAnnualVacationBalances,
+} from '../utils/annualVacation';
+import { getRecordVacationUsages } from '../utils/vacationUsage';
+import { getRecords } from './LocalStorage';
 
 const STORAGE_KEY = 'unhyu-manager-settings';
 
@@ -6,8 +13,8 @@ const defaultSettings: AppSettings = {
   isSetupCompleted: false,
   carryOverUnhyu: 0,
   currentUnhyu: 0,
-  firstHalfAnnual: 6,
-  secondHalfAnnual: 6,
+  firstHalfAnnual: defaultAnnualVacationDays,
+  secondHalfAnnual: defaultAnnualVacationDays,
   specialVacation: 1,
   birthdayCalendarType: 'solar',
   birthdayMonth: 1,
@@ -24,7 +31,42 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-function normalizeSettings(value: Partial<AppSettings>): AppSettings {
+function loadAnnualVacationByYear(
+  stored: AppSettings['annualVacationByYear'],
+  readRecords: () => DailyRecord[],
+): Record<string, AnnualVacationBalances> {
+  const byYear: Record<string, AnnualVacationBalances> = {};
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+    for (const [year, balances] of Object.entries(stored)) {
+      if (getTrackedAnnualVacationYear(year) !== year || year.length !== 4 ||
+          !balances || typeof balances !== 'object' || Array.isArray(balances)) continue;
+      byYear[year] = {
+        firstHalfAnnual: normalizeNumber(balances.firstHalfAnnual, defaultAnnualVacationDays),
+        secondHalfAnnual: normalizeNumber(balances.secondHalfAnnual, defaultAnnualVacationDays),
+      };
+    }
+    return byYear;
+  }
+
+  // A legacy backup's export date says nothing about the year of its balances.
+  // Only dated records can reduce the new year's initial allotment on migration.
+  for (const record of readRecords()) {
+    if (!record || typeof record.date !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) continue;
+    const year = getTrackedAnnualVacationYear(record.date);
+    if (!year) continue;
+    const used = getRecordVacationUsages(record).ilhyu;
+    if (!Number.isFinite(used) || used <= 0) continue;
+    const balances = byYear[year] ??= {
+      firstHalfAnnual: defaultAnnualVacationDays,
+      secondHalfAnnual: defaultAnnualVacationDays,
+    };
+    balances[getCurrentAnnualVacationTarget(record.date)] -= used;
+  }
+  return byYear;
+}
+
+function normalizeSettings(value: Partial<AppSettings>, readRecords = getRecords): AppSettings {
   return {
     isSetupCompleted: value.isSetupCompleted === true,
     carryOverUnhyu: normalizeNumber(value.carryOverUnhyu, defaultSettings.carryOverUnhyu),
@@ -36,6 +78,7 @@ function normalizeSettings(value: Partial<AppSettings>): AppSettings {
     birthdayMonth: clamp(normalizeNumber(value.birthdayMonth, defaultSettings.birthdayMonth), 0, 12),
     birthdayDay: clamp(normalizeNumber(value.birthdayDay, defaultSettings.birthdayDay), 0, 31),
     birthdayLeapMonth: value.birthdayLeapMonth === true,
+    annualVacationByYear: loadAnnualVacationByYear(value.annualVacationByYear, readRecords),
   };
 }
 
@@ -64,13 +107,21 @@ export function getSettings() {
   }
 }
 
-export function saveSettings(settings: AppSettings) {
-  const nextSettings = normalizeSettings(settings);
+export function saveSettings(settings: AppSettings, backupRecords?: DailyRecord[]) {
+  const nextSettings = normalizeSettings(settings, backupRecords ? () => backupRecords : getRecords);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSettings));
   return nextSettings;
 }
 
 export function resetSettings() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSettings));
-  return defaultSettings;
+  const previous = getSettings();
+  return saveSettings(setAnnualVacationBalances({
+    ...defaultSettings,
+    firstHalfAnnual: previous.firstHalfAnnual,
+    secondHalfAnnual: previous.secondHalfAnnual,
+    annualVacationByYear: previous.annualVacationByYear,
+  }, {
+    firstHalfAnnual: defaultAnnualVacationDays,
+    secondHalfAnnual: defaultAnnualVacationDays,
+  }));
 }

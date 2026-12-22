@@ -1,6 +1,6 @@
 import type { DailyRecord } from '../types/dailyRecord';
 import type { AppSettings } from '../types/settings';
-import { getCurrentAnnualVacationTarget } from './annualVacation';
+import { getAnnualVacationBalances, getCurrentAnnualVacationTarget, setAnnualVacationBalances } from './annualVacation';
 import { getActualUnhyuChange, getRecordVacationUsages } from './vacationUsage';
 
 export function applyRecordToSettings(
@@ -8,7 +8,7 @@ export function applyRecordToSettings(
   record: DailyRecord,
   direction: 1 | -1,
 ) {
-  const nextSettings = { ...settings };
+  let nextSettings = { ...settings };
   const actualUnhyuChange = getActualUnhyuChange(record);
   const usages = getRecordVacationUsages(record);
 
@@ -22,7 +22,11 @@ export function applyRecordToSettings(
 
   if (usages.ilhyu > 0) {
     const target = getCurrentAnnualVacationTarget(record.date);
-    nextSettings[target] -= usages.ilhyu * direction;
+    const balances = getAnnualVacationBalances(nextSettings, record.date);
+    nextSettings = setAnnualVacationBalances(nextSettings, {
+      ...balances,
+      [target]: balances[target] - usages.ilhyu * direction,
+    }, record.date);
   }
 
   if (usages.special > 0) {

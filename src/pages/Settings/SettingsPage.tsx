@@ -68,10 +68,11 @@ function isBackupFile(value: unknown): value is BackupFile {
 function SettingsPage() {
   const navigate = useNavigate();
   const restoreInputRef = useRef<HTMLInputElement>(null);
+  const [editingDate] = useState(today);
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
-  const [settingsForm, setSettingsForm] = useState(() => createSettingsForm(getSettings()));
+  const [settingsForm, setSettingsForm] = useState(() => createSettingsForm(settings, editingDate));
   const [message, setMessage] = useState('');
-  const previewSettings = formToSettings(settingsForm, settings);
+  const previewSettings = formToSettings(settingsForm, settings, editingDate);
 
   const showMessage = (nextMessage: string) => {
     setMessage(nextMessage);
@@ -90,9 +91,9 @@ function SettingsPage() {
   };
 
   const handleSave = () => {
-    const savedSettings = saveSettings(formToSettings(settingsForm, settings));
+    const savedSettings = saveSettings(formToSettings(settingsForm, settings, editingDate));
     setSettings(savedSettings);
-    setSettingsForm(createSettingsForm(savedSettings));
+    setSettingsForm(createSettingsForm(savedSettings, editingDate));
     showSavedMessage();
   };
 
@@ -126,13 +127,13 @@ function SettingsPage() {
       isSetupCompleted: true,
     });
     setSettings(defaultSettings);
-    setSettingsForm(createSettingsForm(defaultSettings));
+    setSettingsForm(createSettingsForm(defaultSettings, editingDate));
     showSavedMessage();
   };
 
   const handleRestartSetup = () => {
     saveSettings({
-      ...formToSettings(settingsForm, settings),
+      ...formToSettings(settingsForm, settings, editingDate),
       isSetupCompleted: false,
     });
     navigate('/setup');
@@ -195,11 +196,11 @@ function SettingsPage() {
         return;
       }
 
-      const restoredSettings = saveSettings(backup.settings);
+      const restoredSettings = saveSettings(backup.settings, backup.records);
       replaceRecords(backup.records);
       replaceSummaries(backup.summary);
       setSettings(restoredSettings);
-      setSettingsForm(createSettingsForm(restoredSettings));
+      setSettingsForm(createSettingsForm(restoredSettings, editingDate));
       setMessage('복원이 완료되었습니다.');
       window.setTimeout(() => {
         navigate('/');
@@ -222,8 +223,8 @@ function SettingsPage() {
         </span>
         <div>
           <span>현재 기간 일휴</span>
-          <strong>일휴 {getCurrentAnnualVacationRemaining(previewSettings)}일</strong>
-          <p>{getCurrentAnnualVacationLabel()}</p>
+          <strong>일휴 {getCurrentAnnualVacationRemaining(previewSettings, editingDate)}일</strong>
+          <p>{getCurrentAnnualVacationLabel(editingDate)}</p>
         </div>
       </section>
 
