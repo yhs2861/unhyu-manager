@@ -1,0 +1,28 @@
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const db = new PGlite();
+const a='d47f1fe8-ac82-465d-81db-64cba22026b4', b='371f09b2-1c31-443b-ba72-8e3e36f6db66';
+const id='abf1b21c-50b3-4acf-972f-4966461bbcda';
+await db.exec(`create role anon; create role authenticated; create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$
+select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to authenticated;
+insert into auth.users values ('${a}'), ('${b}');`);
+await db.exec(await fs.readFile('supabase/migrations/20261222000000_cloud_backup_prototype.sql','utf8'));
+await db.exec(`set role authenticated; set request.jwt.claim.sub = '${a}'`);
+const snapshot=JSON.stringify({records:[{}],settings:{},summary:[],version:'2.2.20'});
+await db.query('insert into work_backups (id,owner_id,record_count,payload) values ($1,$2,1,$3) on conflict (id) do nothing',[id,a,snapshot]);
+await db.query('insert into work_backups (id,owner_id,record_count,payload) values ($1,$2,1,$3) on conflict (id) do nothing',[id,a,snapshot]);
+assert.equal((await db.query('select * from work_backups')).rows.length,1);
+await db.exec(`set request.jwt.claim.sub = '${b}'`);
+assert.equal((await db.query('select * from work_backups')).rows.length,0);
+await assert.rejects(db.query('insert into work_backups (id,owner_id,record_count,payload) values (gen_random_uuid(),$1,1,$2)',[a,snapshot]),/row-level security/);
+await db.exec(`set request.jwt.claim.sub = '${a}'`);
+await assert.rejects(db.exec('delete from work_backups'),/permission denied/);
+await assert.rejects(db.exec('update work_backups set record_count=0'),/permission denied/);
+await db.exec('reset role; set role anon');
+await assert.rejects(db.query('select * from work_backups'),/permission denied/);
+await db.close();
+console.log('PASS: Postgres row-level account isolation, signed-out denial, append-only snapshots and idempotent insert');

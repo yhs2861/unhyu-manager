@@ -2964,3 +2964,14 @@ h3 {
 .app-error p {
   margin: 0;
 }
+
+.cloud-backup-link {
+  display: block;
+  margin: 0.75rem 0;
+  font-weight: 600;
+}
+.cloud-backup-page button,
+.cloud-backup-page input {
+  margin: 0.4rem 0.5rem 0.4rem 0;
+  min-height: 2.5rem;
+}

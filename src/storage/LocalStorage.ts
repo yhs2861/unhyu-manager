@@ -1,3 +1,4 @@
+import { signalBackupDataChange } from '../cloudBackup/changeSignal';
 import type { DailyRecord } from '../types/dailyRecord';
 import { compactVacationUsages } from '../utils/vacationUsage';
 import { normalizeAbsenceUnits } from '../utils/absence';
@@ -66,6 +67,7 @@ function readRecords(): DailyRecord[] {
 
 function writeRecords(records: DailyRecord[]) {
   localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+  signalBackupDataChange();
 }
 
 function normalizeRecords(records: DailyRecord[]) {

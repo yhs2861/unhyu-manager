@@ -1,3 +1,4 @@
+import { CloudBackupLink } from '../../cloudBackup/CloudBackup';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSettings, saveSettings } from '../../storage/SettingsStorage';
@@ -116,6 +117,7 @@ function SetupPage() {
           <p>처음 한 번만 기본 휴가 정보를 입력하면 바로 사용할 수 있습니다.</p>
         </div>
       </header>
+      <CloudBackupLink />
 
       {setupSections.map((section) => (
         <section className="setup-card" aria-label={section.title} key={section.title}>

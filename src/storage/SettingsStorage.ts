@@ -1,3 +1,4 @@
+import { signalBackupDataChange } from '../cloudBackup/changeSignal';
 import type { DailyRecord } from '../types/dailyRecord';
 import type { AnnualVacationBalances, AppSettings } from '../types/settings';
 import {
@@ -110,6 +111,7 @@ export function getSettings() {
 export function saveSettings(settings: AppSettings, backupRecords?: DailyRecord[]) {
   const nextSettings = normalizeSettings(settings, backupRecords ? () => backupRecords : getRecords);
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(nextSettings));
+  signalBackupDataChange();
   return nextSettings;
 }
 

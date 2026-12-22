@@ -1,3 +1,4 @@
+import { signalBackupDataChange } from '../cloudBackup/changeSignal';
 import type { MonthlySummary } from '../types/monthlySummary';
 
 export const SUMMARIES_STORAGE_KEY = 'unhyu-manager-monthly-summaries';
@@ -26,6 +27,7 @@ function readSummaries(): MonthlySummary[] {
 
 function writeSummaries(summaries: MonthlySummary[]) {
   localStorage.setItem(SUMMARIES_STORAGE_KEY, JSON.stringify(summaries));
+  signalBackupDataChange();
 }
 
 export function getSummaries() {

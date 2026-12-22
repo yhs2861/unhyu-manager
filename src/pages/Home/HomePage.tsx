@@ -1,3 +1,4 @@
+import { CloudBackupLink } from '../../cloudBackup/CloudBackup';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getRecords } from '../../storage/LocalStorage';
@@ -121,6 +122,7 @@ function HomePage() {
         </div>
         <span>📅 {formatDateWithWeekday(todayDate)}</span>
       </header>
+      <CloudBackupLink />
 
       <button
         className="home-card home-dashboard-card home-primary-card"

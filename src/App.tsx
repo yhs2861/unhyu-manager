@@ -8,6 +8,7 @@ import SetupPage from './pages/Setup/SetupPage';
 import StatisticsPage from './pages/Statistics/StatisticsPage';
 import WorkInputPage from './pages/WorkInput/WorkInputPage';
 import { APP_VERSION } from './appVersion';
+import { CloudBackupPage, CloudBackupProvider } from './cloudBackup/CloudBackup';
 import { getSettings } from './storage/SettingsStorage';
 
 function guardSetup(element: ReactElement, isSetupCompleted: boolean) {
@@ -23,6 +24,7 @@ function AppRoutes() {
     <div className="app-layout">
       <Routes>
         <Route element={<SetupPage />} path="/setup" />
+        <Route element={<CloudBackupPage />} path="/cloud-backup" />
         <Route element={guardSetup(<HomePage />, settings.isSetupCompleted)} path="/" />
         <Route element={guardSetup(<WorkInputPage />, settings.isSetupCompleted)} path="/input" />
         <Route element={guardSetup(<CalendarPage />, settings.isSetupCompleted)} path="/calendar" />
@@ -64,7 +66,7 @@ function App() {
 
   return (
     <HashRouter>
-      <AppRoutes />
+      <CloudBackupProvider><AppRoutes /></CloudBackupProvider>
     </HashRouter>
   );
 }
