@@ -1,4 +1,4 @@
-name: KMA API verification (no deploy)
+name: KMA weather feed test (no deploy)
 
 on:
   push:
@@ -8,13 +8,14 @@ on:
       - '.github/workflows/kma-weather-verify.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
+      GH_TOKEN: ${{ github.token }}
       KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
     steps:
       - name: Read KMA current conditions and forecast (redacted)
@@ -55,7 +56,7 @@ jobs:
                   return None
               print(method,"OK; base",base.isoformat(timespec="minutes"),";",len(rows),"items")
               return rows
-          obsbase=(now-dt.timedelta(minutes=40)).replace(minute=0,second=0,microsecond=0)
+          obsbase=(now-dt.timedelta(minutes=15)).replace(minute=0,second=0,microsecond=0)
           obs=fetch("getUltraSrtNcst",obsbase)
           if obs is None:
               obs=fetch("getUltraSrtNcst",obsbase-dt.timedelta(hours=1))
@@ -71,19 +72,96 @@ jobs:
                   return v if -1000<v<1000 else None
               except (TypeError,ValueError):
                   return None
-          if obs:
-              fields={r.get("category"):safe_number(r.get("obsrValue")) for r in obs if r.get("category") in ("T1H","WSD","VEC","RN1","REH")}
-              print("OBS",json.dumps({k:fields.get(k) for k in ("T1H","WSD","VEC","RN1","REH")}))
-              assert fields.get("T1H") is not None and fields.get("WSD") is not None and fields.get("VEC") is not None,"Missing mandatory observation fields"
-          if fc:
-              upcoming=(now.date()+dt.timedelta(days=1)).strftime("%Y%m%d")
-              data={}
-              for r in fc:
-                  if r.get("fcstDate")==upcoming and r.get("fcstTime") in ("0600","0900","1200","1500","1800","2100") and r.get("category") in ("TMP","WSD","VEC","POP","PTY"):
-                      data.setdefault(r["fcstTime"],{})[r["category"]]=safe_number(r.get("fcstValue"))
-              print("FORECAST", upcoming, json.dumps(data,sort_keys=True))
-              assert all(all(data.get(t,{}).get(k) is not None for k in ("TMP","WSD","VEC")) for t in ("0600","0900","1200","1500","1800","2100")),"Missing required tomorrow forecast fields"
+          def stamp(date,time):
+              return dt.datetime.strptime(date+time,"%Y%m%d%H%M").replace(tzinfo=kst).isoformat()
+          def condition(pty,sky=None):
+              return {"1":"비","2":"비/눈","3":"눈","4":"소나기","5":"빗방울","6":"빗방울/눈날림","7":"눈날림"}.get(str(pty),{"1":"맑음","3":"구름많음","4":"흐림"}.get(str(sky),"미제공"))
+          def direction(deg,wind):
+              assert 0<=deg<=360 and 0<=wind<=100
+              return "정온" if wind==0 else ["북","북북동","북동","동북동","동","동남동","남동","남남동","남","남남서","남서","서남서","서","서북서","북서","북북서"][int((deg+11.25)//22.5)%16]
+          def feels(t,w,month):
+              if month in (10,11,12,1,2,3,4) and t<=10 and w>=1.3:
+                  v=(w*3.6)**0.16
+                  return round(13.12+0.6215*t-11.37*v+0.3965*v*t,1)
+              return None
+          def rain(v):
+              if v is None:return None,"미제공"
+              v=str(v).strip()
+              if v=="강수없음":return 0,"강수 없음"
+              if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?\s*(?:mm)?",v):
+                  n=float(re.sub(r"\s*mm$","",v))
+                  return n,str(n)+"mm"
+              if re.fullmatch(r"[0-9.\s~～\-mm미만이상]+",v) and len(v)<40:
+                  return None,v
+              return None,"미제공"
           if not obs or not fc:
-              raise SystemExit("KMA verification incomplete")
-          print("PASS: real observation and tomorrow forecast; no build/deploy or secret output")
+              raise SystemExit("KMA verification incomplete; existing public feed unchanged")
+          fields={r["category"]:r["obsrValue"] for r in obs if r.get("category")}
+          t,w,d=(safe_number(fields.get(k)) for k in ("T1H","WSD","VEC"))
+          assert None not in (t,w,d) and -80<=t<=70
+          obs_stamp=stamp(obs[0]["baseDate"],obs[0]["baseTime"])
+          fc_stamp=stamp(fc[0]["baseDate"],fc[0]["baseTime"])
+          if not 0 <= (now-dt.datetime.fromisoformat(obs_stamp)).total_seconds() <= 90*60:
+              raise SystemExit("Observation not fresh")
+          if not 0 <= (now-dt.datetime.fromisoformat(fc_stamp)).total_seconds() <= 6*3600:
+              raise SystemExit("Forecast not fresh")
+          groups={}
+          for r in fc:
+              if r.get("fcstDate") and r.get("fcstTime"):
+                  groups.setdefault((r["fcstDate"],r["fcstTime"]),{})[r["category"]]=r["fcstValue"]
+          slots=("0600","0900","1200","1500","1800","2100")
+          def get_hour(date,hh):
+              g=groups.get((date,hh),{})
+              t,w,d=(safe_number(g.get(k)) for k in ("TMP","WSD","VEC"))
+              if None in (t,w,d) or not (-80<=t<=70 and 0<=w<=100 and 0<=d<=360):return None
+              rain_value,rain_text=rain(g.get("PCP"))
+              return dict(time=hh[:2]+"시",temp=t,wind=w,direction=direction(d,w),rain=rain_value,rainText=rain_text,condition=condition(g.get("PTY"),g.get("SKY")),pop=safe_number(g.get("POP")))
+          def common(date,valid,kind,updated,t,w,dr,cond,hours):
+              retval=dict(date=date.isoformat(),updatedAt=updated,validAt=valid,kind=kind,station="광양 자동차부두 인근 기상청 5km 격자",source="기상청 단기예보 조회서비스",temp=t,feels=feels(t,w,date.month),wind=w,direction=dr,gust=None,condition=cond,hours=hours,alerts=[])
+              return retval
+          today=now.date()
+          tomorrow=today+dt.timedelta(days=1)
+          def forecast_row(date):
+              datestr=date.strftime("%Y%m%d")
+              hours=[h for slot in slots if (h:=get_hour(datestr,slot))]
+              if date==tomorrow and len(hours)!=len(slots):raise SystemExit("Tomorrow forecast missing")
+              all_hours=[(hh,h) for dd,hh in sorted(groups) if dd==datestr and (h:=get_hour(datestr,hh))]
+              if not all_hours:return None
+              if date==tomorrow: hh,h=next((x for x in all_hours if x[0]=="0900"),all_hours[0])
+              else: hh,h=next((x for x in all_hours if x[0]>=now.strftime("%H%M")),all_hours[-1])
+              return common(date,stamp(datestr,hh),"forecast",fc_stamp,h["temp"],h["wind"],h["direction"],h["condition"],hours)
+          forecast=forecast_row(today)
+          if obs_stamp[:10]==today.isoformat():
+              today_row=common(today,obs_stamp,"observation",obs_stamp,t,w,direction(d,w),condition(fields.get("PTY")),forecast["hours"] if forecast else [])
+          else:
+              today_row=forecast
+          result=[row for row in (today_row,forecast_row(tomorrow)) if row]
+          assert len(result)==2 and result[1]["date"]==tomorrow.isoformat()
+          # Public data only: no account, private TOP, token, request URL or credentials.
+          content=json.dumps(result,ensure_ascii=False,allow_nan=False,indent=2)+"\n"
+          assert key not in content
+          print("PUBLIC WEATHER DATA",json.dumps(result,ensure_ascii=False,allow_nan=False))
+          import base64
+          api="https://api.github.com/repos/yhs2861/unhyu-manager/contents/weather.json"
+          token=os.environ.get("GH_TOKEN","")
+          if not token: raise SystemExit("GitHub token missing")
+          headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}
+          assert token not in content
+          sha=None
+          try:
+              with urllib.request.urlopen(urllib.request.Request(api+"?ref=port-weather-data",headers=headers),timeout=15) as r:
+                  sha=json.load(r)["sha"]
+          except urllib.error.HTTPError as e:
+              if e.code!=404:raise SystemExit("Weather branch read HTTP "+str(e.code))
+          data={"message":"Refresh public KMA port weather data","content":base64.b64encode(content.encode()).decode(),"branch":"port-weather-data"}
+          if sha:data["sha"]=sha
+          try:
+              req=urllib.request.Request(api,data=json.dumps(data).encode(),headers={**headers,"Content-Type":"application/json"},method="PUT")
+              with urllib.request.urlopen(req,timeout=25) as r:
+                  response=json.load(r)
+                  print("PASS: weather data branch only",r.status,response.get("commit",{}).get("sha",""))
+          except urllib.error.HTTPError as e:
+              raise SystemExit("Weather branch update HTTP "+str(e.code))
+          except Exception as e:
+              raise SystemExit("Weather branch update failed: "+type(e).__name__)
           PY
