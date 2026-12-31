@@ -1,0 +1,89 @@
+name: KMA API verification (no deploy)
+
+on:
+  push:
+    branches:
+      - verify/kma-weather-20261231
+    paths:
+      - '.github/workflows/kma-weather-verify.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
+    steps:
+      - name: Read KMA current conditions and forecast (redacted)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, re, urllib.parse, urllib.request, urllib.error
+          key=os.environ.get("KMA_SERVICE_KEY","").strip()
+          if not key:
+              raise SystemExit("KMA_SERVICE_KEY is missing")
+          if "%" in key:
+              key=urllib.parse.unquote(key)
+          kst=dt.timezone(dt.timedelta(hours=9))
+          now=dt.datetime.now(kst)
+          nx,ny=73,69
+          print("KMA 5km coastal grid:", nx, ny, "| KST query:", now.isoformat(timespec="minutes"))
+          endpoint="https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/"
+          def fetch(method,base):
+              params=dict(serviceKey=key,pageNo=1,numOfRows=1000,dataType="JSON",base_date=base.strftime("%Y%m%d"),base_time=base.strftime("%H%M"),nx=nx,ny=ny)
+              url=endpoint+method+"?"+urllib.parse.urlencode(params)
+              try:
+                  with urllib.request.urlopen(url,timeout=25) as resp:
+                      payload=json.load(resp)
+              except urllib.error.HTTPError as e:
+                  print(method,"HTTP",e.code)
+                  return None
+              except Exception as e:
+                  print(method,"request failed:",type(e).__name__)
+                  return None
+              response=payload.get("response",{})
+              code=str(response.get("header",{}).get("resultCode","missing"))
+              if code not in ("00","0"):
+                  print(method,"resultCode",code if re.fullmatch(r"[0-9]{1,3}",code) else "unrecognized")
+                  return None
+              rows=response.get("body",{}).get("items",{}).get("item",[])
+              if not isinstance(rows,list) or not rows:
+                  print(method,"no items")
+                  return None
+              print(method,"OK; base",base.isoformat(timespec="minutes"),";",len(rows),"items")
+              return rows
+          obsbase=(now-dt.timedelta(minutes=40)).replace(minute=0,second=0,microsecond=0)
+          obs=fetch("getUltraSrtNcst",obsbase)
+          if obs is None:
+              obs=fetch("getUltraSrtNcst",obsbase-dt.timedelta(hours=1))
+          cycle=(now-dt.timedelta(minutes=20)).replace(minute=0,second=0,microsecond=0)
+          while cycle.hour not in (2,5,8,11,14,17,20,23):
+              cycle-=dt.timedelta(hours=1)
+          fc=fetch("getVilageFcst",cycle)
+          if fc is None:
+              fc=fetch("getVilageFcst",cycle-dt.timedelta(hours=3))
+          def safe_number(x):
+              try:
+                  v=float(x)
+                  return v if -1000<v<1000 else None
+              except (TypeError,ValueError):
+                  return None
+          if obs:
+              fields={r.get("category"):safe_number(r.get("obsrValue")) for r in obs if r.get("category") in ("T1H","WSD","VEC","RN1","REH")}
+              print("OBS",json.dumps({k:fields.get(k) for k in ("T1H","WSD","VEC","RN1","REH")}))
+              assert fields.get("T1H") is not None and fields.get("WSD") is not None and fields.get("VEC") is not None,"Missing mandatory observation fields"
+          if fc:
+              upcoming=(now.date()+dt.timedelta(days=1)).strftime("%Y%m%d")
+              data={}
+              for r in fc:
+                  if r.get("fcstDate")==upcoming and r.get("fcstTime") in ("0600","0900","1200","1500","1800","2100") and r.get("category") in ("TMP","WSD","VEC","POP","PTY"):
+                      data.setdefault(r["fcstTime"],{})[r["category"]]=safe_number(r.get("fcstValue"))
+              print("FORECAST", upcoming, json.dumps(data,sort_keys=True))
+              assert all(all(data.get(t,{}).get(k) is not None for k in ("TMP","WSD","VEC")) for t in ("0600","0900","1200","1500","1800","2100")),"Missing required tomorrow forecast fields"
+          if not obs or not fc:
+              raise SystemExit("KMA verification incomplete")
+          print("PASS: real observation and tomorrow forecast; no build/deploy or secret output")
+          PY
