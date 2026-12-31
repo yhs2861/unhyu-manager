@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2026-12-31T23:40:29.508332+09:00",
+  "updatedAt": "2027-01-01T00:40:29.156979+09:00",
   "source": "여수항도선사회 도선예보",
   "checkedDates": [
-    "2026-12-29",
     "2026-12-30",
     "2026-12-31",
     "2027-01-01",
@@ -10,38 +9,11 @@
     "2027-01-03",
     "2027-01-04",
     "2027-01-05",
-    "2027-01-06"
+    "2027-01-06",
+    "2027-01-07"
   ],
   "unavailableDates": [],
   "rows": [
-    {
-      "date": "2026-12-29",
-      "name": "DONG-A GLAUCOS",
-      "berth": 5,
-      "direction": "in",
-      "pob": "06:00"
-    },
-    {
-      "date": "2026-12-29",
-      "name": "LIBERTY KING",
-      "berth": 7,
-      "direction": "out",
-      "pob": "13:00"
-    },
-    {
-      "date": "2026-12-29",
-      "name": "DONG-A GLAUCOS",
-      "berth": 5,
-      "direction": "out",
-      "pob": "19:00"
-    },
-    {
-      "date": "2026-12-29",
-      "name": "RCC EUROPE",
-      "berth": 6,
-      "direction": "in",
-      "pob": "01:30"
-    },
     {
       "date": "2026-12-30",
       "name": "RCC EUROPE",
