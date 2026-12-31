@@ -1,13 +1,13 @@
 {
   "name": "unhyu-manager",
   "private": true,
-  "version": "2.2.21",
+  "version": "2.2.22",
   "homepage": "https://yhs2861.github.io/unhyu-manager/",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && node scripts/vite-build.mjs",
-    "test": "node scripts/test-day-night-work.mjs && node scripts/test-annual-vacation-rollover.mjs && node scripts/test-backup-and-record-guards.mjs",
+    "test": "node scripts/test-day-night-work.mjs && node scripts/test-annual-vacation-rollover.mjs && node scripts/test-backup-and-record-guards.mjs && node scripts/test-special-vacation-rollover.mjs",
     "deploy": "npm run build && node scripts/deploy.mjs",
     "preview": "vite preview --host 0.0.0.0"
   },

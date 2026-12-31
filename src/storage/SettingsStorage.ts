@@ -4,6 +4,7 @@ import {
   defaultAnnualVacationDays, getCurrentAnnualVacationTarget,
   getTrackedAnnualVacationYear, setAnnualVacationBalances,
 } from '../utils/annualVacation';
+import { loadSpecialVacationByYear, setSpecialVacationRemaining, defaultSpecialVacationDays } from '../utils/specialVacation';
 import { getRecordVacationUsages } from '../utils/vacationUsage';
 import { getRecords } from './LocalStorage';
 
@@ -79,6 +80,7 @@ function normalizeSettings(value: Partial<AppSettings>, readRecords = getRecords
     birthdayDay: clamp(normalizeNumber(value.birthdayDay, defaultSettings.birthdayDay), 0, 31),
     birthdayLeapMonth: value.birthdayLeapMonth === true,
     annualVacationByYear: loadAnnualVacationByYear(value.annualVacationByYear, readRecords),
+    specialVacationByYear: loadSpecialVacationByYear(value.specialVacationByYear, readRecords),
   };
 }
 
@@ -115,13 +117,15 @@ export function saveSettings(settings: AppSettings, backupRecords?: DailyRecord[
 
 export function resetSettings() {
   const previous = getSettings();
-  return saveSettings(setAnnualVacationBalances({
+  return saveSettings(setSpecialVacationRemaining(setAnnualVacationBalances({
     ...defaultSettings,
     firstHalfAnnual: previous.firstHalfAnnual,
     secondHalfAnnual: previous.secondHalfAnnual,
     annualVacationByYear: previous.annualVacationByYear,
+    specialVacation: previous.specialVacation,
+    specialVacationByYear: previous.specialVacationByYear,
   }, {
     firstHalfAnnual: defaultAnnualVacationDays,
     secondHalfAnnual: defaultAnnualVacationDays,
-  }));
+  }), defaultSpecialVacationDays));
 }

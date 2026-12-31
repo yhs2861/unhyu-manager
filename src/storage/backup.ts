@@ -39,6 +39,8 @@ function validSettings(value: unknown) {
     'specialVacation', 'birthdayMonth', 'birthdayDay',
   ]) && optional(value.birthdayCalendarType, (s) => oneOf(s, ['solar', 'lunar']))
     && optional(value.birthdayLeapMonth, bool)
+    && optional(value.specialVacationByYear, (byYear) => object(byYear)
+      && Object.entries(byYear).every(([year, balance]) => /^\d{4}$/.test(year) && year >= '2027' && finite(balance)))
     && optional(value.annualVacationByYear, (byYear) => object(byYear)
       && Object.entries(byYear).every(([year, balances]) =>
         /^\d{4}$/.test(year) && year >= '2027' && object(balances)

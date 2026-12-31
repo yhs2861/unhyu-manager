@@ -6,6 +6,7 @@ export interface AppSettings extends AnnualVacationBalances {
   currentUnhyu: number;
   annualVacationByYear?: Record<string, AnnualVacationBalances>;
   specialVacation: number;
+  specialVacationByYear?: Record<string, number>;
   birthdayCalendarType: 'solar' | 'lunar';
   birthdayMonth: number;
   birthdayDay: number;

@@ -24,6 +24,7 @@ import type {
 import {
   getCurrentAnnualVacationRemaining,
 } from '../../utils/annualVacation';
+import { getSpecialVacationRemaining } from '../../utils/specialVacation';
 import { hasBirthdayVacationRecord, isBirthdayVacationMonth } from '../../utils/birthdayVacation';
 import { addDays, formatDateWithWeekday, today } from '../../utils/date';
 import { getTotalUnhyu } from '../../utils/unhyu';
@@ -302,7 +303,7 @@ function validateVacationBalance(
     return '운휴가 부족합니다.';
   }
 
-  if (usages.special > 0 && settings.specialVacation < usages.special) {
+  if (usages.special > 0 && getSpecialVacationRemaining(settings, record.date) < usages.special) {
     return '특휴가 없습니다.';
   }
 
@@ -440,7 +441,7 @@ function WorkInputPage() {
   const selectedVacationTotal = getVacationUsageTotal(vacationUsages);
   const selectedTreatmentTotal = selectedVacationTotal + absenceUnits;
   const availableSpecialVacation =
-    settings.specialVacation +
+    getSpecialVacationRemaining(settings, date) +
     (existingRecord ? getRecordVacationUsages(existingRecord).special : 0);
   const currentAnnualVacation = getCurrentAnnualVacationRemaining(settings, date);
   const totalUnhyu = getTotalUnhyu(settings);
@@ -752,7 +753,7 @@ function WorkInputPage() {
       <section className="vacation-balance-strip" aria-label="잔여 휴가">
         <span>운휴 {totalUnhyu}</span>
         <span>일휴 {currentAnnualVacation}</span>
-        <span>특휴 {settings.specialVacation}</span>
+        <span>특휴 {getSpecialVacationRemaining(settings, date)}</span>
       </section>
 
       <section className="work-section work-choice-section" aria-labelledby="product-work-title">

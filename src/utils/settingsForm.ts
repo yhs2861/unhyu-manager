@@ -1,9 +1,10 @@
 import type { AppSettings } from '../types/settings';
+import { getSpecialVacationRemaining, setSpecialVacationRemaining } from './specialVacation';
 import { getAnnualVacationBalances, setAnnualVacationBalances } from './annualVacation';
 
 export type NumericSettingsKey = Exclude<
   keyof AppSettings,
-  'isSetupCompleted' | 'birthdayCalendarType' | 'birthdayLeapMonth' | 'annualVacationByYear'
+  'isSetupCompleted' | 'birthdayCalendarType' | 'birthdayLeapMonth' | 'annualVacationByYear' | 'specialVacationByYear'
 >;
 
 export type SettingsFormState = Record<NumericSettingsKey, string>;
@@ -15,7 +16,7 @@ export function createSettingsForm(settings: AppSettings, date: string): Setting
     currentUnhyu: String(settings.currentUnhyu),
     firstHalfAnnual: String(balances.firstHalfAnnual),
     secondHalfAnnual: String(balances.secondHalfAnnual),
-    specialVacation: String(settings.specialVacation),
+    specialVacation: String(getSpecialVacationRemaining(settings, date)),
     birthdayMonth: String(settings.birthdayMonth),
     birthdayDay: String(settings.birthdayDay),
   };
@@ -34,17 +35,16 @@ export function toSettingsNumber(value: string) {
 }
 
 export function formToSettings(form: SettingsFormState, baseSettings: AppSettings, date: string): AppSettings {
-  return setAnnualVacationBalances({
+  return setSpecialVacationRemaining(setAnnualVacationBalances({
     ...baseSettings,
     carryOverUnhyu: toSettingsNumber(form.carryOverUnhyu),
     currentUnhyu: toSettingsNumber(form.currentUnhyu),
-    specialVacation: toSettingsNumber(form.specialVacation),
     birthdayMonth: toSettingsNumber(form.birthdayMonth),
     birthdayDay: toSettingsNumber(form.birthdayDay),
   }, {
     firstHalfAnnual: toSettingsNumber(form.firstHalfAnnual),
     secondHalfAnnual: toSettingsNumber(form.secondHalfAnnual),
-  }, date);
+  }, date), toSettingsNumber(form.specialVacation), date);
 }
 
 export function clearZeroOnFocus(value: string) {

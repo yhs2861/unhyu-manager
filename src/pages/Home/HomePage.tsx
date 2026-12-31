@@ -13,6 +13,7 @@ import {
   isBirthdayVacationMonth,
 } from '../../utils/birthdayVacation';
 import { formatDateWithWeekday, monthKey, today } from '../../utils/date';
+import { getSpecialVacationRemaining } from '../../utils/specialVacation';
 import { getMonthOpeningUnhyu, getUnhyuBalanceAtDate } from '../../utils/unhyuBalance';
 import { getActualUnhyuChange } from '../../utils/vacationUsage';
 import { getRecordAbsenceUnits } from '../../utils/absence';
@@ -227,7 +228,7 @@ function HomePage() {
           </div>
           <div>
             <dt>특휴</dt>
-            <dd>{formatDayValue(settings.specialVacation)}</dd>
+            <dd>{formatDayValue(getSpecialVacationRemaining(settings, todayDate))}</dd>
           </div>
           <div>
             <dt>생휴</dt>

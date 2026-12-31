@@ -1,6 +1,7 @@
 import type { DailyRecord } from '../types/dailyRecord';
 import type { AppSettings } from '../types/settings';
 import { getAnnualVacationBalances, getCurrentAnnualVacationTarget, setAnnualVacationBalances } from './annualVacation';
+import { getSpecialVacationRemaining, setSpecialVacationRemaining } from './specialVacation';
 import { getActualUnhyuChange, getRecordVacationUsages } from './vacationUsage';
 
 export function applyRecordToSettings(
@@ -30,7 +31,7 @@ export function applyRecordToSettings(
   }
 
   if (usages.special > 0) {
-    nextSettings.specialVacation -= usages.special * direction;
+    nextSettings = setSpecialVacationRemaining(nextSettings, getSpecialVacationRemaining(nextSettings, record.date) - usages.special * direction, record.date);
   }
 
   return nextSettings;
