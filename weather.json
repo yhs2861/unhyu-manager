@@ -1,0 +1,106 @@
+[
+  {
+    "date": "2026-12-31",
+    "updatedAt": "2026-12-31T21:00:00+09:00",
+    "validAt": "2026-12-31T21:00:00+09:00",
+    "kind": "observation",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": 4.8,
+    "feels": 2.5,
+    "wind": 2.7,
+    "direction": "서북서",
+    "gust": null,
+    "condition": "미제공",
+    "hours": [
+      {
+        "time": "21시",
+        "temp": 4.0,
+        "wind": 4.8,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      }
+    ],
+    "alerts": []
+  },
+  {
+    "date": "2027-01-01",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2027-01-01T09:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": -4.0,
+    "feels": -10.4,
+    "wind": 5.7,
+    "direction": "북서",
+    "gust": null,
+    "condition": "맑음",
+    "hours": [
+      {
+        "time": "06시",
+        "temp": -4.0,
+        "wind": 5.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "09시",
+        "temp": -4.0,
+        "wind": 5.7,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "12시",
+        "temp": -2.0,
+        "wind": 7.0,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "15시",
+        "temp": -1.0,
+        "wind": 6.8,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "18시",
+        "temp": -3.0,
+        "wind": 3.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "21시",
+        "temp": -4.0,
+        "wind": 3.1,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      }
+    ],
+    "alerts": []
+  }
+]
