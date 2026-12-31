@@ -1,20 +1,21 @@
 [
   {
     "date": "2026-12-31",
-    "updatedAt": "2026-12-31T21:00:00+09:00",
-    "validAt": "2026-12-31T21:00:00+09:00",
+    "updatedAt": "2026-12-31T22:00:00+09:00",
+    "validAt": "2026-12-31T22:00:00+09:00",
     "kind": "observation",
     "station": "광양 자동차부두 인근 기상청 5km 격자",
     "source": "기상청 단기예보 조회서비스",
-    "temp": 4.8,
-    "feels": 2.5,
-    "wind": 2.7,
+    "temp": 4.0,
+    "feels": 1.0,
+    "wind": 3.4,
     "direction": "서북서",
     "gust": null,
     "condition": "미제공",
     "hours": [
       {
         "time": "21시",
+        "validAt": "2026-12-31T21:00:00+09:00",
         "temp": 4.0,
         "wind": 4.8,
         "direction": "북서",
@@ -22,9 +23,83 @@
         "rainText": "강수 없음",
         "condition": "흐림",
         "pop": 30.0
+      },
+      {
+        "time": "22시",
+        "validAt": "2026-12-31T22:00:00+09:00",
+        "temp": 3.0,
+        "wind": 6.3,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "23시",
+        "validAt": "2026-12-31T23:00:00+09:00",
+        "temp": 2.0,
+        "wind": 6.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
       }
     ],
-    "alerts": []
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
+  },
+  {
+    "date": "2026-12-31",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2026-12-31T23:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": 2.0,
+    "feels": -3.1,
+    "wind": 6.4,
+    "direction": "북서",
+    "gust": null,
+    "condition": "구름많음",
+    "hours": [
+      {
+        "time": "21시",
+        "validAt": "2026-12-31T21:00:00+09:00",
+        "temp": 4.0,
+        "wind": 4.8,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "22시",
+        "validAt": "2026-12-31T22:00:00+09:00",
+        "temp": 3.0,
+        "wind": 6.3,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "23시",
+        "validAt": "2026-12-31T23:00:00+09:00",
+        "temp": 2.0,
+        "wind": 6.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      }
+    ],
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
   },
   {
     "date": "2027-01-01",
@@ -41,7 +116,74 @@
     "condition": "맑음",
     "hours": [
       {
+        "time": "00시",
+        "validAt": "2027-01-01T00:00:00+09:00",
+        "temp": 1.0,
+        "wind": 6.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "01시",
+        "validAt": "2027-01-01T01:00:00+09:00",
+        "temp": 0.0,
+        "wind": 6.3,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "02시",
+        "validAt": "2027-01-01T02:00:00+09:00",
+        "temp": -1.0,
+        "wind": 5.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "03시",
+        "validAt": "2027-01-01T03:00:00+09:00",
+        "temp": -2.0,
+        "wind": 5.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "04시",
+        "validAt": "2027-01-01T04:00:00+09:00",
+        "temp": -3.0,
+        "wind": 5.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "05시",
+        "validAt": "2027-01-01T05:00:00+09:00",
+        "temp": -3.0,
+        "wind": 5.4,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
         "time": "06시",
+        "validAt": "2027-01-01T06:00:00+09:00",
         "temp": -4.0,
         "wind": 5.5,
         "direction": "서북서",
@@ -51,7 +193,30 @@
         "pop": 0.0
       },
       {
+        "time": "07시",
+        "validAt": "2027-01-01T07:00:00+09:00",
+        "temp": -4.0,
+        "wind": 5.3,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "08시",
+        "validAt": "2027-01-01T08:00:00+09:00",
+        "temp": -5.0,
+        "wind": 5.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
         "time": "09시",
+        "validAt": "2027-01-01T09:00:00+09:00",
         "temp": -4.0,
         "wind": 5.7,
         "direction": "북서",
@@ -61,7 +226,30 @@
         "pop": 0.0
       },
       {
+        "time": "10시",
+        "validAt": "2027-01-01T10:00:00+09:00",
+        "temp": -3.0,
+        "wind": 6.2,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "11시",
+        "validAt": "2027-01-01T11:00:00+09:00",
+        "temp": -3.0,
+        "wind": 6.7,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
         "time": "12시",
+        "validAt": "2027-01-01T12:00:00+09:00",
         "temp": -2.0,
         "wind": 7.0,
         "direction": "북서",
@@ -71,7 +259,30 @@
         "pop": 0.0
       },
       {
+        "time": "13시",
+        "validAt": "2027-01-01T13:00:00+09:00",
+        "temp": -1.0,
+        "wind": 7.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "14시",
+        "validAt": "2027-01-01T14:00:00+09:00",
+        "temp": -1.0,
+        "wind": 7.4,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
         "time": "15시",
+        "validAt": "2027-01-01T15:00:00+09:00",
         "temp": -1.0,
         "wind": 6.8,
         "direction": "북서",
@@ -81,7 +292,30 @@
         "pop": 0.0
       },
       {
+        "time": "16시",
+        "validAt": "2027-01-01T16:00:00+09:00",
+        "temp": -1.0,
+        "wind": 6.3,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "17시",
+        "validAt": "2027-01-01T17:00:00+09:00",
+        "temp": -2.0,
+        "wind": 4.6,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
         "time": "18시",
+        "validAt": "2027-01-01T18:00:00+09:00",
         "temp": -3.0,
         "wind": 3.5,
         "direction": "서북서",
@@ -91,7 +325,8 @@
         "pop": 0.0
       },
       {
-        "time": "21시",
+        "time": "19시",
+        "validAt": "2027-01-01T19:00:00+09:00",
         "temp": -4.0,
         "wind": 3.1,
         "direction": "서북서",
@@ -99,8 +334,752 @@
         "rainText": "강수 없음",
         "condition": "맑음",
         "pop": 0.0
+      },
+      {
+        "time": "20시",
+        "validAt": "2027-01-01T20:00:00+09:00",
+        "temp": -4.0,
+        "wind": 3.0,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "21시",
+        "validAt": "2027-01-01T21:00:00+09:00",
+        "temp": -4.0,
+        "wind": 3.1,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "22시",
+        "validAt": "2027-01-01T22:00:00+09:00",
+        "temp": -4.0,
+        "wind": 3.1,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "23시",
+        "validAt": "2027-01-01T23:00:00+09:00",
+        "temp": -4.0,
+        "wind": 2.7,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
       }
     ],
-    "alerts": []
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
+  },
+  {
+    "date": "2027-01-02",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2027-01-02T09:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": 0.0,
+    "feels": -5.2,
+    "wind": 5.5,
+    "direction": "서",
+    "gust": null,
+    "condition": "구름많음",
+    "hours": [
+      {
+        "time": "00시",
+        "validAt": "2027-01-02T00:00:00+09:00",
+        "temp": -3.0,
+        "wind": 2.5,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "01시",
+        "validAt": "2027-01-02T01:00:00+09:00",
+        "temp": 0.0,
+        "wind": 3.5,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "02시",
+        "validAt": "2027-01-02T02:00:00+09:00",
+        "temp": 0.0,
+        "wind": 4.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "03시",
+        "validAt": "2027-01-02T03:00:00+09:00",
+        "temp": 0.0,
+        "wind": 5.7,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "04시",
+        "validAt": "2027-01-02T04:00:00+09:00",
+        "temp": 0.0,
+        "wind": 6.0,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "05시",
+        "validAt": "2027-01-02T05:00:00+09:00",
+        "temp": 0.0,
+        "wind": 5.9,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "06시",
+        "validAt": "2027-01-02T06:00:00+09:00",
+        "temp": 0.0,
+        "wind": 6.1,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "07시",
+        "validAt": "2027-01-02T07:00:00+09:00",
+        "temp": 0.0,
+        "wind": 6.0,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "08시",
+        "validAt": "2027-01-02T08:00:00+09:00",
+        "temp": 0.0,
+        "wind": 5.8,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "09시",
+        "validAt": "2027-01-02T09:00:00+09:00",
+        "temp": 0.0,
+        "wind": 5.5,
+        "direction": "서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "10시",
+        "validAt": "2027-01-02T10:00:00+09:00",
+        "temp": 1.0,
+        "wind": 6.4,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "11시",
+        "validAt": "2027-01-02T11:00:00+09:00",
+        "temp": 3.0,
+        "wind": 5.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "12시",
+        "validAt": "2027-01-02T12:00:00+09:00",
+        "temp": 3.0,
+        "wind": 4.8,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "13시",
+        "validAt": "2027-01-02T13:00:00+09:00",
+        "temp": 3.0,
+        "wind": 5.1,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "14시",
+        "validAt": "2027-01-02T14:00:00+09:00",
+        "temp": 3.0,
+        "wind": 5.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "15시",
+        "validAt": "2027-01-02T15:00:00+09:00",
+        "temp": 3.0,
+        "wind": 6.0,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "16시",
+        "validAt": "2027-01-02T16:00:00+09:00",
+        "temp": 3.0,
+        "wind": 6.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "17시",
+        "validAt": "2027-01-02T17:00:00+09:00",
+        "temp": 2.0,
+        "wind": 5.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "흐림",
+        "pop": 30.0
+      },
+      {
+        "time": "18시",
+        "validAt": "2027-01-02T18:00:00+09:00",
+        "temp": 1.0,
+        "wind": 5.9,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "19시",
+        "validAt": "2027-01-02T19:00:00+09:00",
+        "temp": 0.0,
+        "wind": 5.7,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "20시",
+        "validAt": "2027-01-02T20:00:00+09:00",
+        "temp": -1.0,
+        "wind": 5.9,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "21시",
+        "validAt": "2027-01-02T21:00:00+09:00",
+        "temp": -1.0,
+        "wind": 5.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "22시",
+        "validAt": "2027-01-02T22:00:00+09:00",
+        "temp": -2.0,
+        "wind": 4.5,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "23시",
+        "validAt": "2027-01-02T23:00:00+09:00",
+        "temp": -2.0,
+        "wind": 3.6,
+        "direction": "북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      }
+    ],
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
+  },
+  {
+    "date": "2027-01-03",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2027-01-03T09:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": -3.0,
+    "feels": -4.8,
+    "wind": 1.3,
+    "direction": "북북서",
+    "gust": null,
+    "condition": "맑음",
+    "hours": [
+      {
+        "time": "00시",
+        "validAt": "2027-01-03T00:00:00+09:00",
+        "temp": -2.0,
+        "wind": 3.2,
+        "direction": "서북서",
+        "rain": 0,
+        "rainText": "강수 없음",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "01시",
+        "validAt": "2027-01-03T01:00:00+09:00",
+        "temp": -3.0,
+        "wind": 3.0,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "02시",
+        "validAt": "2027-01-03T02:00:00+09:00",
+        "temp": -3.0,
+        "wind": 2.7,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "03시",
+        "validAt": "2027-01-03T03:00:00+09:00",
+        "temp": -3.0,
+        "wind": 2.5,
+        "direction": "서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "04시",
+        "validAt": "2027-01-03T04:00:00+09:00",
+        "temp": -4.0,
+        "wind": 2.3,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "05시",
+        "validAt": "2027-01-03T05:00:00+09:00",
+        "temp": -4.0,
+        "wind": 2.1,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "06시",
+        "validAt": "2027-01-03T06:00:00+09:00",
+        "temp": -4.0,
+        "wind": 1.7,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "07시",
+        "validAt": "2027-01-03T07:00:00+09:00",
+        "temp": -4.0,
+        "wind": 1.2,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "08시",
+        "validAt": "2027-01-03T08:00:00+09:00",
+        "temp": -4.0,
+        "wind": 0.9,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "09시",
+        "validAt": "2027-01-03T09:00:00+09:00",
+        "temp": -3.0,
+        "wind": 1.3,
+        "direction": "북북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "10시",
+        "validAt": "2027-01-03T10:00:00+09:00",
+        "temp": -1.0,
+        "wind": 1.2,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "11시",
+        "validAt": "2027-01-03T11:00:00+09:00",
+        "temp": 0.0,
+        "wind": 1.3,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "12시",
+        "validAt": "2027-01-03T12:00:00+09:00",
+        "temp": 1.0,
+        "wind": 1.9,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "13시",
+        "validAt": "2027-01-03T13:00:00+09:00",
+        "temp": 3.0,
+        "wind": 2.9,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "14시",
+        "validAt": "2027-01-03T14:00:00+09:00",
+        "temp": 3.0,
+        "wind": 3.6,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "15시",
+        "validAt": "2027-01-03T15:00:00+09:00",
+        "temp": 3.0,
+        "wind": 3.8,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "16시",
+        "validAt": "2027-01-03T16:00:00+09:00",
+        "temp": 3.0,
+        "wind": 3.3,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "17시",
+        "validAt": "2027-01-03T17:00:00+09:00",
+        "temp": 1.0,
+        "wind": 2.1,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "18시",
+        "validAt": "2027-01-03T18:00:00+09:00",
+        "temp": -1.0,
+        "wind": 1.3,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "19시",
+        "validAt": "2027-01-03T19:00:00+09:00",
+        "temp": -1.0,
+        "wind": 0.8,
+        "direction": "북북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "20시",
+        "validAt": "2027-01-03T20:00:00+09:00",
+        "temp": -2.0,
+        "wind": 0.7,
+        "direction": "북",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "21시",
+        "validAt": "2027-01-03T21:00:00+09:00",
+        "temp": -2.0,
+        "wind": 0.8,
+        "direction": "동북동",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "22시",
+        "validAt": "2027-01-03T22:00:00+09:00",
+        "temp": -2.0,
+        "wind": 1.0,
+        "direction": "동북동",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "23시",
+        "validAt": "2027-01-03T23:00:00+09:00",
+        "temp": -3.0,
+        "wind": 1.0,
+        "direction": "동북동",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      }
+    ],
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
+  },
+  {
+    "date": "2027-01-04",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2027-01-04T09:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": 0.0,
+    "feels": null,
+    "wind": 1.0,
+    "direction": "서",
+    "gust": null,
+    "condition": "맑음",
+    "hours": [
+      {
+        "time": "00시",
+        "validAt": "2027-01-04T00:00:00+09:00",
+        "temp": -3.0,
+        "wind": 0.9,
+        "direction": "북동",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "구름많음",
+        "pop": 20.0
+      },
+      {
+        "time": "03시",
+        "validAt": "2027-01-04T03:00:00+09:00",
+        "temp": -1.0,
+        "wind": 1.0,
+        "direction": "북",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 10.0
+      },
+      {
+        "time": "06시",
+        "validAt": "2027-01-04T06:00:00+09:00",
+        "temp": -1.0,
+        "wind": 1.0,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "09시",
+        "validAt": "2027-01-04T09:00:00+09:00",
+        "temp": 0.0,
+        "wind": 1.0,
+        "direction": "서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "12시",
+        "validAt": "2027-01-04T12:00:00+09:00",
+        "temp": 4.0,
+        "wind": 1.0,
+        "direction": "서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "15시",
+        "validAt": "2027-01-04T15:00:00+09:00",
+        "temp": 4.0,
+        "wind": 2.0,
+        "direction": "서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "18시",
+        "validAt": "2027-01-04T18:00:00+09:00",
+        "temp": 1.0,
+        "wind": 1.0,
+        "direction": "서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      },
+      {
+        "time": "21시",
+        "validAt": "2027-01-04T21:00:00+09:00",
+        "temp": -2.0,
+        "wind": 1.0,
+        "direction": "북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      }
+    ],
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
+  },
+  {
+    "date": "2027-01-05",
+    "updatedAt": "2026-12-31T20:00:00+09:00",
+    "validAt": "2027-01-05T00:00:00+09:00",
+    "kind": "forecast",
+    "station": "광양 자동차부두 인근 기상청 5km 격자",
+    "source": "기상청 단기예보 조회서비스",
+    "temp": -3.0,
+    "feels": null,
+    "wind": 1.0,
+    "direction": "서북서",
+    "gust": null,
+    "condition": "맑음",
+    "hours": [
+      {
+        "time": "00시",
+        "validAt": "2027-01-05T00:00:00+09:00",
+        "temp": -3.0,
+        "wind": 1.0,
+        "direction": "서북서",
+        "rain": 0.0,
+        "rainText": "0.0mm",
+        "condition": "맑음",
+        "pop": 0.0
+      }
+    ],
+    "alerts": [],
+    "forecastIssuedAt": "2026-12-31T20:00:00+09:00"
   }
 ]
