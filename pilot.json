@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T08:40:19.006850+09:00",
+  "updatedAt": "2027-01-01T09:40:18.465167+09:00",
   "source": "여수항도선사회 도선예보",
   "checkedDates": [
     "2026-12-30",
@@ -102,14 +102,14 @@
       "date": "2027-01-04",
       "name": "GLOVIS SUN",
       "berth": 5,
-      "direction": "out",
+      "direction": "in",
       "pob": null
     },
     {
       "date": "2027-01-04",
       "name": "GLOVIS SUN",
       "berth": 5,
-      "direction": "in",
+      "direction": "out",
       "pob": null
     },
     {
