@@ -100,3 +100,8 @@
 .port-feed-delay{color:#925b15!important;font-size:.77rem!important;font-weight:700}
 .top-ocr-note{display:flex;align-items:flex-start;gap:7px;font-size:.8rem;line-height:1.5;color:#526f83;word-break:keep-all;margin:0 8px 12px}
 .top-ocr-note>span:first-child{font-size:1rem;line-height:1.3;flex-shrink:0}
+
+/* Compact administrator-only preview control in the home heading. */
+.port-home-heading{gap:4px 8px;flex-wrap:wrap}
+.port-home-heading .port-preview-inline{display:inline-flex;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-height:32px;margin:0 0 0 auto;padding:4px 9px;font-size:.76rem;line-height:1.25;white-space:nowrap;border-radius:8px}
+.port-home-heading:has(.port-preview-inline)>small{flex:0 1 auto;margin-left:auto}

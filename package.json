@@ -1,7 +1,7 @@
 {
   "name": "unhyu-manager",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.0.1",
   "homepage": "https://yhs2861.github.io/unhyu-manager/",
   "type": "module",
   "scripts": {

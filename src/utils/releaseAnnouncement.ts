@@ -4,7 +4,7 @@ export const RELEASE_NOTICE_KEY = 'unhyu-manager-release-notice-dismissed:' + RE
 type NoticeStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function hasReleaseNotice(version: string) {
-  return version === RELEASE_NOTICE_VERSION || /^2\.3\.0-preview\.(?:3[2-9]|[4-9]\d|\d{3,})$/.test(version);
+  return /^3\.0\.\d+$/.test(version) || /^2\.3\.0-preview\.(?:3[2-9]|[4-9]\d|\d{3,})$/.test(version);
 }
 export function shouldShowReleaseNotice(version: string, storage?: NoticeStorage) {
   if (!hasReleaseNotice(version)) return false;
