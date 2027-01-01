@@ -16,3 +16,11 @@ const lb=m.lowerVessels([{name:'GRAND EAGLE',eta:'01/1900',etb:'01/2030(04)',etd
 assert.equal(m.lowerVessels([{name:'GRAND EAGLE',eta:'01/1900',etb:'01/2030(04)',etd:'03/1800',confidence:95,usable:false}],'2030-12-30',['GRAND EAGLE'])[0].berthTime,'');
 assert.equal(m.matchTop(grid,'2030-12-30',p,lb).find(c=>c.column===2&&c.berth===4).berthTime,'20:30');
 console.log('TOP 기재 선박명 기준 연속 색상 구간 연결, 도선/접안 및 미정 물량 분리, 다른 선박으로 색상 전환 검증 통과');
+
+// A single recognized upper slot can still belong to a ship berthed before that slot.
+const single={...grid,cells:[cell(2,6,yellow,{name:'GLOVIS SUNRISE',load:684,discharge:0})]};
+const previous={name:'GLOVIS SUNRISE',raw:'GLOVIS SUNRISE',date:'2030-12-31',pilot:'',berthTime:'13:00',departureDate:'2031-01-02',departure:'11:00',berth:6,confidence:95};
+const row=m.matchTop(single,'2030-12-30',[],[previous])[0];
+assert.equal(row.previousDayPlanned,true);assert.equal(row.berthTime,'');assert.equal(row.load,684);
+assert.equal(m.matchTop(single,'2030-12-30',[],[{...previous,date:'2031-01-01',berthTime:'22:00'}])[0].previousDayPlanned,false);
+console.log('상단 첫 발견일보다 이전 TOP 접안 날짜도 연속 작업으로 인식');

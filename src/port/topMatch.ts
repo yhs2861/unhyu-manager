@@ -114,7 +114,7 @@ export function matchTop(grid:TopGrid,firstDate:string,pilots:PilotRow[],lower:L
    // Official source only provides POB, never substitute it for ETB. Dates/berthing come from reliably parsed TOP lower table.
    const berthTime=l&&l.date===date&&l.berth===berth?l.berthTime:'';
    const departure=l&&l.berth===berth&&l.departureDate===date?l.departure:'';
-   const previousDayPlanned=date>start&&!!name;
+   const previousDayPlanned=!!name&&(l?.berth===berth&&l.date?l.date<date&&(!l.departureDate||l.departureDate>=date):date>start);
    const quantity=resolveQuantityEvidence(c.quantityReadings??[],l?.quantityReadings??[]);
    const cross=l?corroborateDay(c.quantityReadings??[],{discharge:l.voyageDischarge??null,load:l.voyageLoad??null,extra:!!l.voyageExtra},group.length===1&&!allGroups.some(other=>other!==group&&other.filter(v=>v.name&&normalizeName(v.name)===normalizeName(name)).length>Math.max(0,other.filter(v=>v.name&&normalizeName(v.name)!==normalizeName(name)).length))&&!(l.date&&l.departureDate&&l.date!==l.departureDate)):{discharge:null,load:null,extra:false,evidence:[]};
    let discharge=quantity.discharge??cross.discharge??c.discharge,load=quantity.load??cross.load??c.load,extra=quantity.extra||cross.extra||c.extra;

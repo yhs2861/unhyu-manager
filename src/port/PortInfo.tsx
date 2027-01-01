@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {MarineIcon} from '../components/MarineIcons';
-import {blankShip,dateKst,display,count,late,summarize,validate,demoPlan,type Plan,type Ship} from './model';
+import {blankShip,dateKst,display,count,berthStatus,summarize,validate,demoPlan,type Plan,type Ship} from './model';
 import {DEMO,configured,watchRole,watchPlan,login,logout,publish,watchMembers,approve,revokeMember,watchTopNotice,watchPlanDays,publishPlans,watchTop,watchSeen,markTopSeen,readTopCapture,repairPublishedRemarks,accountKey,type Role,type Member} from './shared';
 import type {User} from 'firebase/auth';
 import './port.css';
@@ -61,7 +61,7 @@ function ShipRemarks({ship:s}:{ship:Ship}){
  </section>;
 }
 export function PortHomeCards(){
- const navigate=useNavigate();const date=dateKst();const {rows:weatherRows,now:weatherNow,failed:weatherFailed}=useWeatherFeed();const weather=selectFreshWeather(weatherRows,date,weatherNow),weatherStatus=weatherFreshness(weatherRows,weatherNow,weatherFailed);const {plan,role,user}=usePort(date);const {meta,latest,seen,uid}=useTopPublication(role,user);const viewer=useEmployeePreview(role,uid);const effectiveSeen=viewer?viewer.seen:seen;const visiblePlan=meta&&!meta.days.includes(date)?null:plan??(DEMO?demoPlan(date):null);const summary=visiblePlan?summarize(visiblePlan.ships.filter(s=>!s.arrivalOnly)):null;
+ const navigate=useNavigate();const date=dateKst();const {rows:weatherRows,now:weatherNow,failed:weatherFailed}=useWeatherFeed();const weather=selectFreshWeather(weatherRows,date,weatherNow),weatherStatus=weatherFreshness(weatherRows,weatherNow,weatherFailed);const {plan,role,user}=usePort(date);const {meta,latest,seen,uid}=useTopPublication(role,user);const viewer=useEmployeePreview(role,uid);const effectiveSeen=viewer?viewer.seen:seen;const visiblePlan=meta&&!meta.days.includes(date)?null:plan??(DEMO?demoPlan(date):null);const summary=visiblePlan?summarize(visiblePlan.ships,date):null;
  return <section className="port-home" aria-label="광양항 정보">
   <div className="port-home-heading"><b>오늘의 항만정보</b>
     {!viewer&&role==='admin'&&<button type="button" className="port-preview-start port-preview-inline" aria-label="직원 화면 미리보기" onClick={()=>beginPreview(uid,role)}>직원 미리보기</button>}
@@ -85,9 +85,9 @@ function VesselLocation({ship:s}:{ship:Ship}){
  return <div className="ship-location">{v.imo?<><a className="map-link" target="_blank" rel="noopener noreferrer" href={v.url}>📍 선박 AIS 위치 보기 ↗</a>{v.alternative&&<a className="map-link" target="_blank" rel="noopener noreferrer" href={v.alternative}>다른 AIS 검색 ↗</a>}<small>IMO {v.imo} · {v.verified?'선박명 자동 연결':'입력한 식별번호'} · 마지막 AIS 수신 기준</small></>:<><a className="map-link" target="_blank" rel="noopener noreferrer" href={v.url}>📍 선박명으로 AIS 검색 ↗</a><small>새 선박 · {s.name} 검색</small></>}</div>;
 }
 function ShipCard({ship:s,date,pilotFeed}:{ship:Ship;date?:string;pilotFeed?:PilotFeed|null}){
- const after=late(s);
+ const status=berthStatus(s,date??dateKst()),after=status==='late';
  if(s.arrivalOnly)return null;
- return <article className={`port-card ship-card ${after?"late-ship":s.arrived?"berthed-ship":"expected-ship"}`}><div className="ship-title"><span className="port-icon"><MarineIcon name="ship"/></span><div><b>{s.name}</b><div className="ship-tags"><span>{s.berth?s.berth+'번 선석':'선석 미정'}</span>{after?<span className="late-tag">21:30 이후 접안</span>:s.arrived?<span className="done-tag">{s.priorDay?'전날부터 접안':'접안 기록'}</span>:<span>{s.previousDayPlanned?'전날 접안 예정(미확정)':'예정'}</span>}</div></div></div>
+ return <article className={`port-card ship-card ${after?"late-ship":s.arrived?"berthed-ship":"expected-ship"}`}><div className="ship-title"><span className="port-icon"><MarineIcon name="ship"/></span><div><b>{s.name}</b><div className="ship-tags"><span>{s.berth?s.berth+'번 선석':'선석 미정'}</span>{after?<span className="late-tag">21:30 이후 접안</span>:status==='unknown'?<span className="late-tag">접안 확인 필요</span>:s.arrived?<span className="done-tag">{s.priorDay?'전날부터 접안':'접안 기록'}</span>:<span>{status==='prior'?'전날 이전 접안 예정(미확정)':'예정'}</span>}</div></div></div>
  <div className="ship-points"><div className="ship-discharge"><small>양하</small><b>{display(s.discharge)}</b></div><div className="ship-load"><small>선적</small><b>{display(s.load)}{s.extra?'+α':''}</b></div><div className="ship-count"><small>합계</small><b>{s.discharge===null||s.load===null?'미정':display(s.discharge+s.load)+(s.extra?'+α':'')}</b></div></div>
  <ShipRemarks ship={s}/>
  <TopSchedule ship={s} date={date??dateKst()} pilotFeed={pilotFeed}/>{s.sourceHint&&!s.sourceHint.includes('공식 도선예보와 선석·날짜 대조')&&<p className={s.sourceHint.includes('선석 상이')?'port-demo':'port-muted'}>{s.sourceHint}</p>}
@@ -148,7 +148,7 @@ function BatchTopPanel({date,role,meta,onClose}:{date:string;role:Role;meta:TopP
  }
  function setDayRows(rows:Ship[]){setDrafts(v=>({...v,[sel]:rows}));}
  const dates=Object.keys(drafts).sort(),rows=drafts[sel]??[],all=Object.values(drafts).flat();
- const unresolved=(s:Ship,d=sel)=>compareTopSchedule(s,d,pilotFeed?.rows??[]).reasons.length>0||s.name.startsWith('선박명 미확인')||!!s.sourceHint?.includes('OCR 후보')||!!s.sourceHint?.includes('선석 상이')||(!s.previousDayPlanned&&!s.priorDay&&!s.berthTime)||((s.discharge===null||s.load===null)&&!s.sourceHint?.includes('TOP 원문 TBA'));
+ const unresolved=(s:Ship,d=sel)=>compareTopSchedule(s,d,pilotFeed?.rows??[]).reasons.length>0||s.name.startsWith('선박명 미확인')||!!s.sourceHint?.includes('OCR 후보')||!!s.sourceHint?.includes('선석 상이')||berthStatus(s,d)==='unknown'||((s.discharge===null||s.load===null)&&!s.sourceHint?.includes('TOP 원문 TBA'));
  const issues=Object.entries(drafts).reduce((n,[d,list])=>n+list.filter(s=>unresolved(s,d)).length,0),unknownNames=all.filter(s=>s.name.startsWith('선박명 미확인')).length,known=all.length-unknownNames;
  async function saveAll(){
   if(!dates.length||!captureRef.current)return;
@@ -248,7 +248,7 @@ export function PortShipsPage(){
  useEffect(()=>{if(days.length&&!days.includes(date))setDate(days[0]);},[date,days.join(',')]);
  useEffect(()=>{if(!approved||!meta||!latest||!uid||!plan||error||!meta.days.includes(plan.date)||plan.sourceDate!==meta.sourceDate||Date.parse(plan.updatedAt)<Date.parse(meta.updatedAt))return;const check=()=>{if(document.visibilityState!=='visible')return;if(previewFor(uid,role)){seenPreview(uid,role,latest.revision);return;}if(isUnread(latest,seen))void markTopSeen(role,uid,latest).catch(()=>{});};check();document.addEventListener('visibilitychange',check);return()=>document.removeEventListener('visibilitychange',check);},[role,uid,meta?.revision,latest?.revision,seen,!!viewer,plan?.date,plan?.updatedAt,error]);
  const visiblePlan=approved&&(!meta||meta.days.includes(date))?plan:null;
- const summary=visiblePlan?summarize(visiblePlan.ships.filter(s=>!s.arrivalOnly)):null;
+ const summary=visiblePlan?summarize(visiblePlan.ships,date):null;
  const logged=role!=='guest';
  return <main className="app-shell port-page"><Heading title="선박·작업 정보"/>{DEMO?<p className="port-demo">테스트 화면 · 가상 자료 · 실제 서버 미연결</p>:import.meta.env.VITE_PORT_LIVE_TEST==='1'?<p className="port-demo">비공개 연결 테스트 · 실제 Firebase · 시험 자료만 사용</p>:null}<div className="port-ship-date-range forecast-date-jumps" aria-label="선박 일정 날짜 선택">{days.map(d=><button type="button" key={d} aria-pressed={d===date} onClick={()=>setDate(d)}>{dateLabel(d,today)}</button>)}</div><p className="port-date">{date} · CTN 4~7번 선석 {latestSource?'· 최신 TOP '+latestSource:''}</p>{visiblePlan&&latestSource&&visiblePlan.sourceDate<latestSource&&<p className="port-demo">이 날짜는 이전 TOP 자료입니다. 최신 자료 미반영.</p>}
  {!logged?<StaffAccess/>:<div className="port-login"><span>{displayedRole==='admin'?'관리자':displayedRole==='pending'?'승인 대기':user?.isAnonymous?'접속코드 인증 완료':'동료'} {user?.displayName||''}</span>{!viewer&&<button type="button" onClick={()=>{endPreview(uid);void logout();}}>{user?.isAnonymous?'접속 해제':'로그아웃'}</button>}</div>}
@@ -258,10 +258,10 @@ export function PortShipsPage(){
  {approved&&meta&&<OriginalCapture role={role} meta={meta}/>}
  {approved&&visiblePlan?.ships.some(s=>s.topRemarks===undefined)&&<p className="port-muted">이전 게시 자료에는 상단 비고가 저장되지 않았습니다.{displayedRole==='admin'?' 아래 관리자 메뉴에서 저장된 TOP 비고를 한 번에 보강할 수 있습니다.':' 관리자 보강 후 표시됩니다.'}</p>}
  {approved&&unavailable&&<p className="port-demo">최신 원본 또는 갱신 알림을 확인하지 못했습니다. 연결 상태를 확인해 주세요.</p>}
- {summary&&<><section className="port-card port-total"><small>당일 작업 예정 {summary.eligible.length}척</small><strong>{summary.totalUnknown||!summary.eligible.length&&summary.arrivals.length?'미정':summary.total.toLocaleString('ko-KR')+'대'+(summary.partial?' 이상':'')}</strong><span>양하 {summary.eligible.some(s=>s.discharge!==null)?summary.d.toLocaleString('ko-KR'):summary.partial?'미정':'0'} · 선적 {summary.eligible.some(s=>s.load!==null)?summary.l.toLocaleString('ko-KR'):summary.partial?'미정':'0'}{summary.partial?' · 미정/추가 포함':''}</span><small>TOP {plan?.sourceDate} · 갱신 {new Date(plan!.updatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></section>
+ {summary&&<><section className="port-card port-total"><small>당일 작업 예정 {summary.eligible.length}척</small><strong>{summary.totalUnknown||!summary.eligible.length&&summary.arrivals.length?'미정':summary.total.toLocaleString('ko-KR')+'대'+(summary.partial?' 이상':'')}</strong><span>양하 {summary.eligible.some(s=>s.discharge!==null)?summary.d.toLocaleString('ko-KR'):summary.partial?'미정':'0'} · 선적 {summary.eligible.some(s=>s.load!==null)?summary.l.toLocaleString('ko-KR'):summary.partial?'미정':'0'}{summary.partial?' · 미정/추가 포함':''}</span>{!!summary.unknown.length&&<small>접안 확인 필요 {summary.unknown.length}척 · TOP 당일 작업량 합계 포함</small>}<small>TOP {plan?.sourceDate} · 갱신 {new Date(plan!.updatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></section>
  {summary.eligible.map(s=><ShipCard key={s.id} ship={s} date={date} pilotFeed={pilotFeed}/>)}
  {!!summary.excluded.length&&<><h2 className="port-subheading">21:30 이후 접안 · 당일 합계 제외</h2>{summary.excluded.map(s=><ShipCard key={s.id} ship={s} date={date} pilotFeed={pilotFeed}/>)}</>}
- {!!summary.unknown.length&&<><h2 className="port-subheading">접안 미정 · 당일 합계 제외</h2>{summary.unknown.map(s=><ShipCard key={s.id} ship={s} date={date} pilotFeed={pilotFeed}/>)}</>}
+
 
  </>}
  {approved&&!visiblePlan&&<p className="port-card">선택한 날짜의 작업표가 아직 게시되지 않았습니다.</p>}

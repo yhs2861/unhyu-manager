@@ -9,13 +9,30 @@ export type Ship = {
 export type Plan = {date:string; updatedAt:string; sourceDate:string; ships:Ship[]};
 export const count = (v:string):CargoCount => v.trim()==='' ? null : Number(v.replace(/,/g,''));
 export const display = (v:CargoCount) => v===null?'미정':v.toLocaleString('ko-KR');
-export const late = (s:Ship) => !s.arrivalOnly && !s.priorDay && !s.previousDayPlanned && /^\d\d:\d\d$/.test(s.berthTime) && s.berthTime > '21:30';
-export function summarize(ships:Ship[]) {
+// The selected upper TOP day is the work plan. Missing ETB is a warning,
+// not evidence that the scheduled work is absent. Only a known same-day
+// berthing after the cutoff excludes its work; lower-only arrivals never count.
+export function berthStatus(s:Ship,date?:string):'prior'|'scheduled'|'late'|'unknown' {
+ if(s.priorDay)return 'prior';
+ const timeValid=(t:string|undefined):t is string=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ // Day-specific/manual ETB takes priority over the stored voyage metadata.
+ if(s.previousDayPlanned&&(!date||!validCalendarDay(s.etbDate)))return 'prior';
+ if(timeValid(s.berthTime))return s.berthTime>'21:30'?'late':'scheduled';
+ if(date&&validCalendarDay(s.etbDate)){
+  if(s.etbDate<date&&(!validCalendarDay(s.etdDate)||s.etdDate>=date))return 'prior';
+  if(s.etbDate===date&&timeValid(s.etbTime))return s.etbTime>'21:30'?'late':'scheduled';
+  // A future ETB or already departed voyage conflicts with the upper slot.
+  return 'unknown';
+ }
+ return s.previousDayPlanned?'prior':'unknown';
+}
+export const late = (s:Ship,date?:string) => !s.arrivalOnly && berthStatus(s,date)==='late';
+export function summarize(ships:Ship[],date?:string) {
  const arrivals=ships.filter(s=>s.arrivalOnly),work=ships.filter(s=>!s.arrivalOnly);
- const eligible=work.filter(s=>!late(s) && (s.priorDay || s.previousDayPlanned || s.berthTime!=='')), excluded=work.filter(late),
- unknown=work.filter(s=>!late(s)&&!s.priorDay&&!s.previousDayPlanned&&!s.berthTime);
+ const eligible=work.filter(s=>!late(s,date)),excluded=work.filter(s=>late(s,date)),
+ unknown=eligible.filter(s=>berthStatus(s,date)==='unknown');
  const d=eligible.reduce((n,s)=>n+(s.discharge??0),0), l=eligible.reduce((n,s)=>n+(s.load??0),0);
- const partial=unknown.length>0||eligible.some(s=>s.discharge===null||s.load===null||s.extra);
+ const partial=eligible.some(s=>s.discharge===null||s.load===null||s.extra);
  const totalUnknown=partial&&!eligible.some(s=>s.discharge!==null||s.load!==null);
  return {eligible,excluded,unknown,arrivals,d,l,total:d+l,partial,totalUnknown};
 }
