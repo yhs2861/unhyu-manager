@@ -1,0 +1,54 @@
+name: Port release configuration check (no deploy)
+
+on:
+  push:
+    branches:
+      - verify/port-release-config-20270101
+    paths:
+      - '.github/workflows/port-release-config-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VITE_PORT_FIREBASE_API_KEY: ${{ vars.PORT_FIREBASE_API_KEY }}
+      VITE_PORT_FIREBASE_AUTH_DOMAIN: ${{ vars.PORT_FIREBASE_AUTH_DOMAIN }}
+      VITE_PORT_FIREBASE_PROJECT_ID: ${{ vars.PORT_FIREBASE_PROJECT_ID }}
+      VITE_PORT_FIREBASE_APP_ID: ${{ vars.PORT_FIREBASE_APP_ID }}
+      VITE_PORT_WEATHER_URL: https://raw.githubusercontent.com/yhs2861/unhyu-manager/port-weather-data/weather.json
+      VITE_PORT_PILOT_URL: https://raw.githubusercontent.com/yhs2861/unhyu-manager/port-pilot-data/pilot.json
+    steps:
+      - name: Confirm all four exact Firebase web config values without printing values
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re
+          expected = {
+              'VITE_PORT_FIREBASE_AUTH_DOMAIN': 'unhyu-port-cf9da.firebaseapp.com',
+              'VITE_PORT_FIREBASE_PROJECT_ID': 'unhyu-port-cf9da',
+              'VITE_PORT_FIREBASE_APP_ID': '1:374864898741:web:b46328e79ee77c1d66acfc'
+          }
+          for name, value in expected.items():
+              if os.environ.get(name) != value:
+                  raise SystemExit(name + ' missing or mismatch')
+              print(name + ' verified')
+          key = os.environ.get('VITE_PORT_FIREBASE_API_KEY', '')
+          fingerprint = 2166136261
+          for c in key.encode('ascii', errors='replace'):
+              fingerprint = ((fingerprint ^ c) * 16777619) & 0xffffffff
+          if not re.fullmatch(r'AIza[0-9A-Za-z_-]{35}', key) or fingerprint != 1404505084:
+              raise SystemExit('VITE_PORT_FIREBASE_API_KEY missing or mismatch')
+          print('VITE_PORT_FIREBASE_API_KEY verified')
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify GitHub Actions build environment (base app only)
+        run: npm ci && npm run build
+      - name: Confirm read-only scope
+        run: echo 'Configuration validated; verification branch only. No upload or deploy.'
