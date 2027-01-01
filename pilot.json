@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T10:40:15.519522+09:00",
+  "updatedAt": "2027-01-01T11:41:48.375568+09:00",
   "source": "여수항도선사회 도선예보",
   "checkedDates": [
     "2026-12-30",
@@ -54,7 +54,7 @@
       "name": "GRAND EAGLE",
       "berth": 4,
       "direction": "in",
-      "pob": "19:00"
+      "pob": "22:00"
     },
     {
       "date": "2027-01-02",
@@ -102,14 +102,14 @@
       "date": "2027-01-04",
       "name": "GLOVIS SUN",
       "berth": 5,
-      "direction": "in",
+      "direction": "out",
       "pob": null
     },
     {
       "date": "2027-01-04",
       "name": "GLOVIS SUN",
       "berth": 5,
-      "direction": "out",
+      "direction": "in",
       "pob": null
     },
     {
