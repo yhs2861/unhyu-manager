@@ -7,3 +7,7 @@ dist-ssr
 *.local
 .DS_Store
 Thumbs.db
+
+# Generated from the checksummed source asset parts.
+/public/ocr-neural/en-v6.onnx
+/public/ocr-neural/ort-wasm-simd-threaded.wasm

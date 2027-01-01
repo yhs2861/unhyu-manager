@@ -1,7 +1,7 @@
 import type { DailyRecord } from '../types/dailyRecord';
 import type { VacationType, VacationUsages } from '../types/work';
 
-export const vacationUsageTypes = ['unhyu', 'ilhyu', 'special', 'birthday'] as const;
+export const vacationUsageTypes = ['unhyu', 'ilhyu', 'special', 'birthday', 'checkup'] as const;
 
 export type VacationUsageType = (typeof vacationUsageTypes)[number];
 
@@ -11,6 +11,7 @@ export function createEmptyVacationUsages(): Required<VacationUsages> {
     ilhyu: 0,
     special: 0,
     birthday: 0,
+    checkup: 0,
   };
 }
 

@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous' && request.auth.token.email_verified == true; }
+  function ownRole() { return get(/databases/$(database)/documents/portMembers/$(request.auth.uid)).data.role; }
+  function admin() { return signed() && ownRole() == 'admin'; }
+  function anonymousUser() {
+   return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+  }
+  function codeRole() {
+   return get(/databases/$(database)/documents/portCodeMembers/$(request.auth.uid)).data.role;
+  }
+  function canRead() {
+   return (anonymousUser() && codeRole() == 'reader') || (signed() && ownRole() in ['admin','reader']);
+  }
+  // The invite hash is never publicly readable. Verification happens in Firestore rules.
+  match /portInvite/{id} {
+   allow get: if admin() && id == 'current';
+   allow create,update: if admin() && id == 'current'
+      && request.resource.data.keys().hasOnly(['proof','enabled','updatedAt','displayCode'])
+      && (!request.resource.data.keys().hasAny(['displayCode']) || (request.resource.data.displayCode is string && request.resource.data.displayCode.matches('[A-HJ-NP-Z2-9]{5}(-[A-HJ-NP-Z2-9]{5}){3}')))
+      && request.resource.data.proof is string && request.resource.data.proof.matches('[a-f0-9]{64}')
+      && request.resource.data.enabled is bool && request.resource.data.updatedAt == request.time;
+   allow list,delete: if false;
+  }
+  function codeMemberPath(uid) { return /databases/$(database)/documents/portCodeMembers/$(uid); }
+  function codeClaimPath(uid) { return /databases/$(database)/documents/portCodeClaims/$(uid); }
+  function validInviteProof(proof) {
+   return proof is string && proof.matches('[a-f0-9]{64}')
+      && exists(/databases/$(database)/documents/portInvite/current)
+      && get(/databases/$(database)/documents/portInvite/current).data.enabled == true
+      && proof == get(/databases/$(database)/documents/portInvite/current).data.proof;
+  }
+  // The reusable invitation proof is never returned to a reader. Both docs
+  // must be created atomically; the claim is write-only, not a status record.
+  match /portCodeClaims/{uid} {
+   allow create: if anonymousUser() && request.auth.uid == uid
+      && request.resource.data.keys().hasOnly(['proof','requestedAt'])
+      && request.resource.data.requestedAt == request.time
+      && validInviteProof(request.resource.data.proof)
+      && !exists(codeMemberPath(uid))
+      && getAfter(codeMemberPath(uid)).data.uid == uid
+      && getAfter(codeMemberPath(uid)).data.role == 'reader'
+      && getAfter(codeMemberPath(uid)).data.requestedAt == request.time;
+   allow get,list,update,delete: if false;
+  }
+  match /portCodeMembers/{uid} {
+   allow get: if admin() || (anonymousUser() && request.auth.uid == uid
+      && (!exists(codeMemberPath(uid)) || !resource.data.keys().hasAny(['proof'])));
+   allow list: if admin();
+   allow create: if anonymousUser() && request.auth.uid == uid
+      && request.resource.data.keys().hasOnly(['uid','role','requestedAt','name'])
+      && request.resource.data.uid == uid && request.resource.data.role == 'reader'
+      && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40
+      && request.resource.data.name.matches("[\\p{L}\\p{M}][\\p{L}\\p{M} .'-]*[\\p{L}\\p{M}]")
+      && request.resource.data.requestedAt == request.time
+      && !exists(codeClaimPath(uid))
+      && getAfter(codeClaimPath(uid)).data.requestedAt == request.time
+      && validInviteProof(getAfter(codeClaimPath(uid)).data.proof);
+   // Old test clients stored a proof in their grant. Only remove that field;
+   // never let an anonymous user change their role or other grant data.
+   allow update: if (admin() || (anonymousUser() && request.auth.uid == uid))
+      && resource.data.keys().hasAny(['proof'])
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['proof'])
+      && !request.resource.data.keys().hasAny(['proof']);
+   // Keep a revoked device's grant as a tombstone: it cannot recreate itself.
+   allow update: if admin() && resource.data.role == 'reader'
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+      && request.resource.data.role == 'revoked';
+   allow delete: if false;
+  }
+  match /portMembers/{uid} {
+   allow get: if signed() && (request.auth.uid == uid || admin());
+   allow list: if admin();
+   allow create: if signed() && request.auth.uid == uid
+      && request.resource.data.keys().hasOnly(['uid','email','name','role','requestedAt'])
+      && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email
+      && request.resource.data.name is string && request.resource.data.name.size() <= 120
+      && request.resource.data.role == 'pending' && request.resource.data.requestedAt == request.time;
+   allow update: if admin() && resource.data.role == 'pending'
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+      && request.resource.data.role == 'reader';
+   allow delete: if admin() && resource.data.role != 'admin';
+  }
+  match /portPlans/{day} {
+   allow get,list: if canRead();
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['date','sourceDate','updatedAt','ships'])
+       && request.resource.data.date == day && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+       && request.resource.data.sourceDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+       && request.resource.data.updatedAt is string && request.resource.data.ships is list
+       && request.resource.data.ships.size() <= 30;
+   allow delete: if false;
+  }
+  // Latest TOP only. Image access follows the existing approved-member gate.
+  match /portTop/{id} {
+   allow get: if canRead() && id == 'latest';
+   allow create,update: if admin() && id == 'latest'
+     && request.resource.data.keys().hasOnly(['revision','sourceDate','updatedAt','days','mime','size','chunks'])
+     && request.resource.data.revision.matches('[a-f0-9-]{36}')
+     && request.resource.data.sourceDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+     && request.resource.data.updatedAt is string
+     && request.resource.data.days is list && request.resource.data.days.size() >= 1 && request.resource.data.days.size() <= 7
+     && request.resource.data.mime in ['image/jpeg','image/png','image/webp']
+     && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 5242880
+     && request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 11;
+   allow list,delete: if false;
+  }
+  match /portTopImages/{id} {
+   allow get: if canRead() && id.matches('chunk-(0[0-9]|10)');
+   allow create,update: if admin() && id.matches('chunk-(0[0-9]|10)')
+     && request.resource.data.keys().hasOnly(['revision','bytes'])
+     && request.resource.data.revision.matches('[a-f0-9-]{36}')
+     && request.resource.data.bytes is bytes && request.resource.data.bytes.size() > 0 && request.resource.data.bytes.size() <= 491520;
+   allow delete: if admin() && id.matches('chunk-(0[0-9]|10)');
+   allow list: if false;
+  }
+  match /portTopSeen/{uid} {
+   allow get: if canRead() && request.auth.uid == uid;
+   allow create,update: if canRead() && request.auth.uid == uid
+     && request.resource.data.keys().hasOnly(['revision','updatedAt'])
+     && request.resource.data.revision.matches('[a-f0-9-]{36}')
+     && request.resource.data.updatedAt is string;
+   allow list,delete: if false;
+  }
+ }
+}

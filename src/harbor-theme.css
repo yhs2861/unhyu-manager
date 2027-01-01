@@ -1,0 +1,622 @@
+/* Shared maritime theme for secondary screens. Status colors remain meaningful. */
+:root {
+ --color-primary:#105b96;--color-primary-dark:#0c4b7e;--color-primary-soft:#e5f1fa;--color-primary-subtle:#eff6fb;
+ --color-text:#102943;--color-muted:#526b81;--color-border:#cddde9;
+ --shadow-card:0 3px 10px #214c7110;--shadow-card-strong:0 5px 14px #105b9620;
+ --radius-card:16px;--radius-soft:11px;--page-gap:10px;
+}
+.app-layout{background:#f4f8fb;color:#102943}
+.app-shell:not(.harbor-home){min-height:100dvh;align-content:start;padding:calc(9px + env(safe-area-inset-top)) 14px calc(82px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#eaf3fa 0,#f7fafc 245px,#f4f8fb 100%);color:#102943;gap:10px}
+.app-shell.setup-page{padding-bottom:calc(25px + env(safe-area-inset-bottom))}
+.subpage-header{min-height:78px}
+.subpage-header .harbor-heading h1{font-size:1.65rem}
+.subpage-subtitle{font-size:.86rem;font-weight:650;color:#49637a;display:block;margin-top:7px}
+.subpage-header .harbor-scene{max-height:75px;opacity:.88}
+.harbor-intro{margin:0;padding:8px 2px;color:#49637a;font-size:.9rem;line-height:1.5}
+.work-input-v2-page .work-section,.date-navigator-card,.month-navigator-card,.calendar-panel,.statistics-card,.settings-card,.settings-current-annual,.data-management-card,.setup-card,.app-info-card,.port-card{border:1px solid #cddde9;border-radius:16px;background:#fff;box-shadow:0 3px 10px #214c7110}
+.work-input-v2-page .work-section,.statistics-card,.settings-card,.settings-current-annual,.setup-card,.data-management-card{padding:12px}
+.section-icon-badge,.work-input-v2-page .section-icon-badge{background:#e5f1fa;color:#176497;border-radius:11px;width:38px;height:38px;flex-shrink:0}
+.section-icon-badge svg{width:23px;height:23px;display:block}
+.section-icon-badge.car{color:#0b7e8d;background:#e4f4f6}
+.section-icon-badge.absence{color:#a45521;background:#fff1e2}
+.section-icon-badge.vacation,.section-icon-badge.settings-vacation{color:#416aa0;background:#e9f1fa}
+.section-icon-badge.result{background:#e3f0fa}
+.work-section h2,.work-section label,.settings-card-heading h2,.setup-card-heading h2,.settings-field span,.setup-field span{color:#153b59}
+.work-section-heading>div>span,.settings-card-heading p,.setup-card-heading p{color:#516b81;font-weight:650}
+.work-section-heading{margin-bottom:9px}
+.date-navigator-card,.month-navigator-card{padding:8px 10px}
+.date-navigator-card>button,.month-nav-arrow{background:#e8f2fa;color:#105b96;border-radius:11px;box-shadow:none}
+.date-navigator-picker,.month-title-button{background:#f5f9fc}
+.date-navigator-picker strong,.month-title-button strong{color:#14334d}
+.date-navigator-picker span,.month-title-button span,.month-title-button em{color:#526b81}
+.date-navigator-picker{padding:9px}
+.month-title-button{padding:6px 6px}
+.month-select-grid select{border-color:#cddde9;color:#153b59;font-size:16px}
+.vacation-balance-strip{gap:6px}
+.vacation-balance-strip span{color:#105b96;background:#eaf2f9;border:1px solid #d5e4f0;min-height:37px;border-radius:11px}
+.work-card-grid{gap:6px}
+.work-card-option{background:#f4f8fc;color:#3d5b73;border:1px solid #dbe6ef;min-height:59px;box-shadow:none;border-radius:11px}
+.work-card-option em{display:grid;place-items:center}
+.work-card-option em svg{width:21px;height:21px}
+.work-card-option span{font-size:.85rem}
+.work-card-option.selected{background:#d9eaf8;border-color:#3d88bd;color:#104b7b;box-shadow:0 3px 8px #105b9612}
+.work-card-option.selected::after{color:#105b96}
+.work-card-option.vacation-unhyu.selected{background:#d9eaf8;border-color:#3d88bd}
+.work-card-option.vacation-ilhyu.selected{background:#e1effb;border-color:#4c8bb6}
+.work-card-option.vacation-special.selected{background:#ede9fe;border-color:#9876cb;color:#513487}
+.work-card-option.vacation-birthday.selected{background:#dff5f1;border-color:#3f9d8c;color:#126e60}
+.absence-card .work-card-option.selected{background:#fff0e5;color:#a44c17;border-color:#e7b088}
+.work-result-card{border:1px solid #cddde9;border-radius:16px;box-shadow:0 3px 10px #214c7110;padding:12px}
+.work-result-card.result-neutral{background:#eaf3fa;color:#315a79}
+.work-result-card.result-positive{border-color:#b8e1cb;background:#e6f6ed;color:#187247}
+.work-result-card.result-negative{border-color:#f0c9c9;background:#fff0ef;color:#b94646}
+.work-result-grid div{background:#ffffffbb;padding:8px}
+.work-result-grid dt{color:#526b81}
+.work-result-grid dd{color:#153b59}
+.work-section textarea{background:#f5f9fc;border-color:#cddde9;color:#102943;font-size:16px;min-height:74px;max-height:150px}
+.work-save-button,.settings-save-button,.setup-save-button{background:#105b96;border-radius:13px;box-shadow:0 4px 10px #105b9620}
+.work-save-button{min-height:53px}
+.settings-reset-button,.work-delete-button{border-color:#e4cbd0;background:#fff;color:#a33d48}
+.calendar-panel{padding:7px}
+.calendar-weekdays,.calendar-grid{gap:3px}
+.calendar-weekdays{margin-bottom:6px;padding:5px 0;border-bottom:1px solid #dce6ee}
+.calendar-weekdays span{color:#153b59}
+.calendar-weekdays span.sunday,.calendar-day.sunday .calendar-day-number{color:#c23c46}
+.calendar-weekdays span.saturday,.calendar-day.saturday .calendar-day-number{color:#1766ab}
+.calendar-day{background:#f5f9fc;border:1px solid #e5edf3;border-radius:9px;min-height:90px;padding:7px 2px;gap:5px;align-content:start}
+.calendar-day:not(.has-record){align-content:start}
+.calendar-day-number{font-size:1.16rem;color:#153b59}
+.calendar-day.muted{background:#fafcfd;border-color:transparent}
+.calendar-day.today{border:2px solid #2b87bf;background:#eaf4fc}
+.calendar-day.selected{border-color:#105b96;background:#105b96;color:white}
+.calendar-day.selected .calendar-day-number{color:white}
+.calendar-record-lines{gap:3px}
+.calendar-record-pill{min-height:16px;padding:0 3px}
+.statistics-card{gap:10px}
+.statistics-card-heading strong{color:#105b96}
+.statistics-card-heading .text-positive{color:#187247}.statistics-card-heading .text-negative{color:#be4444}.statistics-card-heading .text-neutral{color:#49637a}
+.statistics-opening-unhyu{color:#105b96;background:#e5f1fa;border:1px solid #cddde9;font-size:.82rem;padding:6px 8px}
+.statistics-summary-grid{gap:5px}
+.statistics-summary-grid div{background:#eff5fa;border-radius:9px;padding:9px 3px}
+.statistics-summary-grid dt{font-size:.73rem;color:#526b81}
+.statistics-summary-grid .product dd{color:#176497}
+.statistics-summary-grid .car dd{color:#0b7e8d}
+.statistics-summary-grid .absence dd{color:#a45521}
+.statistics-summary-grid dd,.statistics-line-list dd{font-size:1rem;color:#153b59}
+.statistics-line-list{gap:7px}
+.statistics-line-list dt{font-size:.85rem;color:#49637a}
+.statistics-line-list div{border-bottom:1px solid #e4edf3;padding-bottom:8px}
+.statistics-line-list .text-positive{color:#187247}.statistics-line-list .text-negative{color:#be4444}
+.statistics-record-list li,.statistics-empty-message{border-color:#dce7ef;background:#f5f9fc;color:#526b81}
+.settings-current-annual{background:linear-gradient(110deg,#e5f1fa,#fff 85%);color:#105b96}
+.settings-current-annual strong{font-size:1.4rem}
+.settings-field,.setup-field,.settings-birthday-calendar,.settings-leap-month{background:#f4f8fc;border-color:#dce6ef;box-shadow:none;border-radius:11px;padding:9px}
+.settings-field input,.setup-field input{border-color:#cddde9;color:#153b59;font-size:16px;min-width:0}
+.settings-calendar-options button{border-color:#cddde9;color:#3d5b73}
+.settings-calendar-options button.selected{background:#dcecf9;color:#105b96;border-color:#3d88bd}
+.settings-setup-button,.data-management-actions button:last-child{background:#e5f1fa;border-color:#cddde9;color:#105b96}
+.data-management-actions button:first-child{background:#105b96;color:white}
+.app-info-card{background:linear-gradient(145deg,#e7f2fa,#fff)}
+.app-info-card strong,.app-info-card b{color:#105b96}
+.port-page .port-heading{min-height:54px;justify-content:center;border-bottom:1px solid #cddde9}
+.port-page .port-heading h1{font-size:1.35rem}
+.port-page .port-heading button{color:#105b96}
+.port-tabs{background:#e0ebf4;border:1px solid #cddde9;padding:3px;gap:3px}
+.port-tabs button{min-height:44px;padding:8px;font-size:.95rem}
+.port-tabs button[aria-pressed=true]{background:#105b96}
+.port-date,.port-muted{color:#526b81}
+.port-demo{background:#fff3da;border:1px solid #f3e0b7}
+.port-total{gap:5px;background:linear-gradient(135deg,#e5f1fa,#fff 85%);position:relative}
+.port-total strong{color:#102943;letter-spacing:-.045em;font-weight:900;font-size:2.05rem}
+.port-total small{font-size:.83rem}
+.ship-card{padding:12px}
+.ship-title .port-icon{width:49px;height:49px}
+.ship-title b{color:#102943;font-size:1.04rem}
+.ship-tags span{background:#e5f1fa;color:#105b96;font-size:.76rem}
+.ship-tags .late-tag{background:#fff0d6;color:#9c5d13}
+.ship-tags .done-tag{background:#d9f8e7;color:#156c49}
+.ship-points{background:#eff5fa;margin:9px 0;padding:9px}
+.ship-points small{color:#526b81;font-size:.78rem}
+.ship-points b{color:#153b59;font-size:1rem}
+.ship-times,.ship-equipment{font-size:.85rem;color:#314e67}
+.port-primary,.port-secondary{min-height:44px}
+.port-primary{background:#105b96}
+.port-secondary{background:#e5f1fa;border-color:#cddde9;color:#105b96}
+.forecast-icon{width:58px}
+.weather-main{background:linear-gradient(135deg,#e7f2fa,#fff 85%);padding:14px;gap:10px}
+.weather-main div:nth-child(2)>b{font-size:2rem;letter-spacing:-.04em;color:#102943}
+.wind-summary b{color:#153b59}
+.hour-strip{padding:11px 5px}
+.hour-strip div{flex:1;border-left:1px solid #dce6ef;gap:5px}
+.hour-strip div:first-child{border-left:0}
+.port-chart{min-height:95px}
+.port-line-chart{display:block;width:100%;height:auto;color:#526b81}
+.port-line-chart text{font-size:11px;fill:#526b81;font-weight:600}
+.port-chart-axis{stroke:#cddde9;stroke-dasharray:3 3}
+.port-chart-value{stroke:#0c8f84;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.port-chart-point{fill:#fff;stroke:#0c8f84;stroke-width:2}
+.port-admin input,.port-admin select{border-color:#cddde9!important}
+.app-layout button:focus-visible,.app-layout a:focus-visible{outline:3px solid #78b8e4;outline-offset:2px}
+@media(max-width:360px){.app-shell:not(.harbor-home){padding-left:10px;padding-right:10px}.subpage-header{min-height:70px}.subpage-header .harbor-heading h1{font-size:1.5rem}.subpage-subtitle{font-size:.78rem}.calendar-panel{padding:5px}.calendar-day{min-height:79px}.statistics-summary-grid dt{font-size:.67rem}.work-card-option span{font-size:.78rem}.weather-main{gap:6px;padding:10px}.forecast-icon{width:44px}.wind-summary{padding-left:6px}}
+@media(min-width:720px){.app-shell:not(.harbor-home){padding-top:22px}}
+
+/* Polished palette: teal balances, cobalt cargo, warm weather, neutral structure. */
+:root {
+ --ink:#203643;--muted:#586e7d;--sea:#087f79;--sea-dark:#096c68;--sea-light:#e3f5f1;
+ --cargo:#176cb5;--cargo-light:#e9f3fc;--sun:#a46612;--sun-light:#fff4df;
+ --lavender:#7357a5;--danger:#bb3e4b;--frame:#dbe4e9;
+}
+body,.app-layout{color:var(--ink);background:#f5f8f9}
+.harbor-home.app-shell,.app-shell:not(.harbor-home){background:linear-gradient(180deg,#eaf5f4 0,#f8fafb 220px,#f5f8fa 100%)}
+.harbor-heading h1{color:#17313d}
+.harbor-heading p{color:#37857d}
+.harbor-heading time,.subpage-subtitle{color:#526a78}
+.harbor-scene{filter:saturate(.82)}
+/* Hero stays compact: one glance at four balances, no extra row. */
+.harbor-balance{border-color:#bcdfd8;background:linear-gradient(112deg,#e7f8f3 0%,#f9fffd 54%,#ffffff 100%);box-shadow:0 4px 14px #127a6c12}
+.balance-primary{gap:11px}
+.balance-main>span:first-child{color:#276b60;font-size:.96rem}
+.balance-main strong{color:var(--sea-dark);font-weight:900;font-size:clamp(2.35rem,10vw,3.25rem);letter-spacing:-.065em;text-shadow:0 1px 0 #fff}
+.balance-main strong small{font-weight:750;font-size:.5em;letter-spacing:-.025em}
+.balance-main.balance-negative strong{color:var(--danger)}
+.balance-main.balance-neutral strong{color:#667b87}
+.balance-main .carry-over{color:#536e70;font-size:.73rem}
+.balance-leaves{border-color:#cfe3de}
+.balance-leaves>span{background:#fff;border:1px solid #e5edee;padding:4px 7px;font-size:.83rem;min-height:28px;color:#405963}
+.balance-leaves>span>span::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#7faabd;flex-shrink:0;align-self:center}
+.balance-leaves .leave-annual b{color:#176cb5}
+.balance-leaves .leave-annual>span::before{background:#4d97d5}
+.balance-leaves .leave-special b{color:#7357a5}
+.balance-leaves .leave-special>span::before{background:#a389d0}
+.balance-leaves .leave-birthday b{color:#6f818b}
+.balance-leaves .leave-birthday.available b{color:#b46a16}
+.balance-leaves .leave-birthday>span::before{background:#e7ab54}
+.balance-waves path:nth-child(1){fill:#c8e9e3}
+.balance-waves path:nth-child(2){fill:#88c9bf}
+.balance-waves g{fill:#489d91}
+.port-home-heading b{color:#37545d}
+.harbor-home .port-home-card{border-color:#d7e4eb;box-shadow:0 3px 10px #2643570a}
+.harbor-home .port-home-card b{color:#203643}
+.harbor-home .ship-home-card .port-icon{background:#e7f2ff;color:#176cb5}
+.harbor-home .ship-home-card .port-home-data strong{color:#1365aa;font-size:1.45rem;letter-spacing:-.045em}
+.harbor-home .weather-home-card .port-icon{background:#fff3db}
+.harbor-home .weather-home-card .port-home-data strong{color:#98610f;font-size:1.45rem}
+.port-home-data>span{color:#586e7d;font-weight:650}
+.port-card-chevron{color:#8097a5}
+.harbor-today-label b,.harbor-month-title b{color:#304b54}
+.harbor-today-label small{color:#617580}
+.harbor-small-icon{background:#e5f4f0;color:#087f79}
+.harbor-action{background:#0c7b74;color:white}
+.record-complete .harbor-action{background:#e3f4e9;color:#24734c}
+.harbor-month{background:#fff;border-color:#dbe4e9}
+.harbor-metrics .metric-product dd{color:#176cb5}
+.harbor-metrics .metric-car dd{color:#087f79}
+.harbor-metrics .metric-absence dd{color:#71838d}
+.harbor-metrics .metric-absence.has-absence dd{color:#b34f27}
+.harbor-metrics .positive dd{color:#087f79}
+.harbor-metrics .negative dd{color:#bb3e4b}
+.harbor-metrics .neutral dd{color:#687e89}
+.harbor-metrics dt{color:#657985}
+.bottom-nav-item{color:#6a7e89}
+.bottom-nav-item.active{color:#087f79}
+.bottom-nav-item.active span{background:#dff3ee}
+.section-icon-badge{color:#337f79;background:#e3f3ef}
+.section-icon-badge.product,.work-input-v2-page .section-icon-badge.product{color:#176cb5;background:#e7f1fc}
+.section-icon-badge.car,.work-input-v2-page .section-icon-badge.car{color:#087f79;background:#e3f5f1}
+.section-icon-badge.vacation,.section-icon-badge.settings-vacation{color:#7357a5;background:#f0eafb}
+.section-icon-badge.annual{color:#176cb5;background:#e8f2fc}
+.section-icon-badge.data{color:#087f79;background:#e4f4ee}
+.section-icon-badge.setup{color:#a46612;background:#fff1db}
+.section-icon-badge.settings-work{color:#087f79;background:#e4f4ee}
+.work-section h2,.work-section label,.settings-card-heading h2,.setup-card-heading h2,.settings-field span,.setup-field span{color:#203643}
+.work-section-heading>div>span,.settings-card-heading p,.setup-card-heading p{color:#647783}
+.work-input-v2-page .work-section,.date-navigator-card,.month-navigator-card,.calendar-panel,.statistics-card,.settings-card,.settings-current-annual,.data-management-card,.setup-card,.app-info-card,.port-card{border-color:#d9e4e7}
+.vacation-balance-strip span{background:#eef8f5;border-color:#cfe6df;color:#087f79}
+.vacation-balance-strip span:nth-child(2){background:#edf5fd;color:#176cb5;border-color:#d8e7f5}
+.vacation-balance-strip span:nth-child(3){background:#f4effa;color:#7357a5;border-color:#e9e1f2}
+.work-card-option{background:#f7f9fa;border-color:#e0e8eb;color:#536b76}
+.work-card-option.selected{background:#e5f5f1;border-color:#7ec0b4;color:#096d64}
+.work-card-option.selected::after{color:currentColor}
+.work-card-option.choice-product-day.selected{background:#fff4de;border-color:#e5c58c;color:#936014}
+.work-card-option.choice-product-night.selected{background:#eeedf9;border-color:#b3a5da;color:#5b4a90}
+.work-card-option.choice-product-dayNight.selected,.work-card-option.choice-car-overtime.selected{background:#e1f4ef;border-color:#65b9aa;color:#09756d}
+.work-card-option.choice-car-day.selected,.work-card-option.choice-car-product.selected{background:#e5f1fc;border-color:#7daed9;color:#176cb5}
+.work-card-option.choice-product-none.selected,.work-card-option.choice-car-none.selected{background:#eef3f5;border-color:#aabfc8;color:#627783}
+.work-result-card.result-neutral{background:#f2f6f7;color:#4f6976;border-color:#dae6e9}
+.work-result-summary strong{font-size:2.05rem}
+.work-result-card.result-positive{background:linear-gradient(120deg,#dff5eb,#f7fffb);color:#087f79}
+.work-result-card.result-negative{background:linear-gradient(120deg,#ffe9e6,#fff9f7);color:#bb3e4b}
+.work-result-grid dd{color:#26414d;font-size:1.26rem}
+.work-save-button,.settings-save-button,.setup-save-button{background:#087f79;box-shadow:0 4px 12px #087f7926}
+.date-navigator-card>button,.month-nav-arrow{background:#e9f4f1;color:#087f79}
+.date-navigator-picker,.month-title-button{background:#f5f9fa}
+.calendar-day{background:#f6f9fa;border-color:#e4eaed}
+.calendar-day.today{border-color:#159d8b;background:#e6f6f0}
+.calendar-day.selected{background:#087f79;border-color:#087f79}
+.calendar-day-number{color:#304b54}
+.statistics-card-heading strong{color:#087f79}
+.statistics-opening-unhyu{border-color:#bde0d7;background:#e8f7f2;color:#087f79}
+.statistics-summary-grid .product{background:#edf5fc}
+.statistics-summary-grid .car{background:#e8f7f2}
+.statistics-summary-grid .absence{background:#fff4e6}
+.statistics-summary-grid .product dd{color:#176cb5}
+.statistics-summary-grid .car dd{color:#087f79}
+.statistics-summary-grid .absence dd{color:#a46612}
+.statistics-summary-grid dd{font-size:1.16rem}
+.statistics-line-list div:last-child dd{font-size:1.12rem}
+.statistics-card[aria-label="운휴 변화"] .statistics-line-list div:last-child{padding-top:4px}
+.statistics-card[aria-label="운휴 변화"] .statistics-line-list div:last-child dd{color:#087f79;font-size:1.3rem}
+.statistics-card[aria-label="휴가 사용"] .statistics-card-heading strong{color:#7357a5}
+.settings-current-annual{background:linear-gradient(120deg,#e8f2ff,#fff);color:#176cb5}
+.settings-field,.settings-birthday-calendar,.setup-field{background:#f6f9fa;border-color:#e0e8eb}
+.settings-calendar-options button.selected{background:#e1f4ef;border-color:#7cbfb4;color:#087f79}
+.settings-setup-button,.data-management-actions button:last-child{background:#edf5fa;color:#176cb5;border-color:#d5e4ef}
+.data-management-actions button:first-child{background:#087f79}
+.app-info-card{background:linear-gradient(145deg,#e6f5f2,#fff)}
+.app-info-card strong,.app-info-card b{color:#087f79}
+.port-total{background:linear-gradient(125deg,#e9f5ff,#fff 82%);border-color:#cfe2f1}
+.port-total strong{color:#176cb5;font-size:2.35rem}
+.port-tabs{background:#eaf1f4;border-color:#dce6ea}
+.port-tabs button[aria-pressed=true]{background:#087f79}
+.ship-discharge b{color:#176cb5}
+.ship-load b{color:#087f79}
+.ship-count b{color:#203643;font-weight:900}
+.ship-card.late-ship{border-left:4px solid #e3a957}
+.ship-card.berthed-ship{border-left:4px solid #5db6a2}
+.ship-tags .late-tag{background:#fff0d8;color:#9b6017}
+.ship-tags .done-tag{background:#e0f4ec;color:#187763}
+.weather-main{background:linear-gradient(120deg,#fff8eb,#fff 82%);border-color:#efdfbf}
+.weather-main div:nth-child(2)>b{color:#98610f;font-size:2.25rem}
+.weather-main .wind-summary b{color:#087f79}
+.hour-strip strong{color:#345361}
+.port-primary{background:#087f79}
+.port-secondary{background:#e5f4f0;color:#096c68;border-color:#cce2dc}
+.port-heading button{color:#087f79}
+@media(max-width:360px){.balance-primary{gap:7px}.balance-leaves>span{padding:4px 5px}.balance-leaves>span>span::before{width:5px;height:5px}.balance-leaves>span>span{gap:4px}.balance-main strong{font-size:2.3rem}.harbor-home .ship-home-card .port-home-data strong,.harbor-home .weather-home-card .port-home-data strong{font-size:1.34rem}}
+
+/* Chosen sticker + responsive vertical rhythm; small displays keep compact layout. */
+.harbor-header .harbor-sticker{
+  right:0;bottom:0;top:auto;width:49%;height:100%;max-height:86px;object-fit:contain;object-position:right center;
+  filter:none;opacity:1;pointer-events:none;
+}
+.subpage-header .harbor-sticker{max-height:75px;width:44%}
+.harbor-home.app-shell{flex-shrink:0}
+.harbor-home .harbor-month{flex-shrink:0}
+.harbor-home .port-home-card{flex-shrink:0}
+@media(min-height:730px) and (min-width:361px){
+  .harbor-home.app-shell{
+    gap:clamp(10px,1.45dvh,14px);
+    padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  }
+  .harbor-home .harbor-header{min-height:clamp(85px,11dvh,108px);flex-shrink:0}
+  .harbor-home .harbor-header .harbor-sticker{max-height:107px}
+  .harbor-home .harbor-heading h1{font-size:1.85rem}
+  .harbor-home .harbor-heading p{font-size:.76rem}
+  .harbor-home .harbor-heading time{font-size:.96rem}
+  .harbor-home .harbor-balance{flex-grow:1;min-height:157px;max-height:240px;display:flex;align-items:center;padding:16px 15px 27px}
+  .harbor-home .balance-primary{width:100%;gap:10px}
+  .harbor-home .balance-main>span:first-child{font-size:1.04rem}
+  .harbor-home .balance-main strong{font-size:clamp(2.55rem,11vw,3.4rem)}
+  .harbor-home .balance-main .carry-over{margin-top:7px;font-size:.78rem}
+  .harbor-home .balance-leaves{gap:7px}
+  .harbor-home .balance-leaves>span{min-height:34px;font-size:.9rem;padding:6px 8px}
+  .harbor-home .balance-leaves b{font-size:1.06rem}
+  .harbor-home .balance-leaves .birthday-value{font-size:.84rem}
+  .harbor-home .port-home{flex-grow:1.55;display:grid;grid-template-rows:auto minmax(80px,1fr) minmax(80px,1fr);gap:clamp(9px,1.35dvh,13px);max-height:320px}
+  .harbor-home .port-home-heading{padding:2px 2px}
+  .harbor-home .port-home-heading b{font-size:.98rem}
+  .harbor-home .port-home-card{min-height:80px;padding:12px 13px;gap:12px}
+  .harbor-home .port-home-card b{font-size:1.06rem}
+  .harbor-home .port-home-card strong{font-size:1.52rem}
+  .harbor-home .port-icon{width:53px;height:53px}
+  .harbor-home .port-icon svg{width:36px;height:36px}
+  .harbor-home .port-home-data>span{font-size:.9rem}
+  .harbor-home .harbor-today{flex-grow:.38;min-height:57px;max-height:105px;padding:11px 12px}
+  .harbor-home .harbor-today-label b{font-size:.98rem}
+  .harbor-home .harbor-today-label small{font-size:.8rem}
+  .harbor-home .harbor-small-icon{width:39px;height:39px}
+  .harbor-home .harbor-action{font-size:.85rem;padding:9px 11px}
+  .harbor-home .harbor-month{flex-grow:.65;min-height:92px;max-height:156px;align-content:center;padding:12px 13px;gap:12px}
+  .harbor-home .harbor-month-title b{font-size:.98rem}
+  .harbor-home .harbor-metrics dt{font-size:.8rem}
+  .harbor-home .harbor-metrics dd{font-size:1.13rem}
+}
+@media(max-height:729px),(max-width:360px){
+ .harbor-home .harbor-header .harbor-sticker{max-height:76px}
+ .harbor-home.app-shell{gap:8px}
+}
+
+/* Consistent secondary card geometry. Content, focus order and semantic colors remain intact. */
+.harbor-home.app-shell {
+  --home-detail-height:clamp(78px, calc((100dvh - 455px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .25), 116px);
+  --home-detail-padding-x:12px;
+  --home-detail-padding-y:10px;
+  --home-detail-radius:16px;
+}
+.harbor-home .port-home{
+  flex-grow:0;flex-shrink:0;max-height:none;
+  grid-template-rows:auto auto auto;
+}
+.harbor-home .harbor-today,
+.harbor-home .port-home-card,
+.harbor-home .harbor-month{
+  flex:0 0 auto;
+  min-height:var(--home-detail-height);
+  max-height:none;
+  border:1px solid #d7e4e9;
+  border-radius:var(--home-detail-radius);
+  padding:var(--home-detail-padding-y) var(--home-detail-padding-x);
+  box-shadow:0 3px 10px #2643570a;
+  background:#fff;
+}
+.harbor-home .harbor-today,.harbor-home .port-home-card{
+  align-items:center;
+  gap:12px;
+}
+.harbor-home .harbor-small-icon,.harbor-home .port-icon{
+  width:48px;height:48px;border-radius:12px;
+}
+.harbor-home .harbor-small-icon svg{width:27px;height:27px}
+.harbor-home .port-icon svg{width:32px;height:32px}
+.harbor-home .harbor-today-label b,
+.harbor-home .port-home-card b,
+.harbor-home .harbor-month-title b{
+  font-size:1rem;font-weight:800;line-height:1.2;letter-spacing:-.025em;color:#203643;
+}
+.harbor-home .harbor-today-label small{font-size:.8rem;line-height:1.3}
+.harbor-home .harbor-today-label{gap:5px}
+.harbor-home .harbor-month{
+  align-content:center;gap:8px;
+}
+.harbor-home .harbor-metrics dt{font-size:.75rem;line-height:1.15;margin-bottom:4px}
+.harbor-home .harbor-metrics dd{font-size:1.08rem;line-height:1.15}
+.harbor-home .port-home-data strong{font-size:1.45rem}
+.harbor-home .harbor-action{min-height:36px;display:grid;place-items:center}
+@media(min-height:730px) and (min-width:361px){
+ .harbor-home .harbor-balance{flex-grow:1}
+ .harbor-home .harbor-small-icon,.harbor-home .port-icon{width:52px;height:52px}
+ .harbor-home .harbor-month{gap:10px}
+ .harbor-home .harbor-metrics dt{font-size:.8rem}
+ .harbor-home .harbor-metrics dd{font-size:1.13rem}
+}
+@media(max-width:360px){
+ .harbor-home.app-shell{--home-detail-padding-x:9px;--home-detail-padding-y:8px}
+ .harbor-home .harbor-today,.harbor-home .port-home-card{gap:9px}
+ .harbor-home .harbor-small-icon,.harbor-home .port-icon{width:42px;height:42px}
+ .harbor-home .harbor-small-icon svg,.harbor-home .port-icon svg{width:28px;height:28px}
+ .harbor-home .harbor-today-label b,.harbor-home .port-home-card b,.harbor-home .harbor-month-title b{font-size:.94rem}
+ .harbor-home .harbor-today-label small{font-size:.73rem}
+ .harbor-home .harbor-metrics dt{font-size:.7rem}
+ .harbor-home .harbor-metrics dd{font-size:1rem}
+ .harbor-home .harbor-month{gap:6px}
+}
+@media(max-height:729px),(max-width:360px){
+ .harbor-home.app-shell{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+}
+
+/* Compact progressive disclosure: show actual product shift in the car card. */
+.work-input-v2-page .product-attendance-dropdown{
+  display:grid;
+  grid-template-rows:1fr;
+  animation:attendance-reveal 180ms ease-out;
+}
+.work-input-v2-page .product-attendance-dropdown-inner{
+  min-height:0;overflow:hidden;
+  padding:9px 0 0;margin-top:9px;border-top:1px solid #e1e9ec;
+}
+.product-attendance-dropdown-inner>p{
+  font-size:.77rem;font-weight:750;color:#58717d;margin:0 0 6px;
+}
+.work-input-v2-page .attendance-time-option{
+  min-height:44px;box-sizing:border-box;
+}
+.work-input-v2-page .vacation-heading{gap:8px}
+.work-input-v2-page .vacation-heading>div{min-width:0;flex:1}
+.work-input-v2-page .vacation-heading-status{
+  flex:0 0 auto;white-space:nowrap;
+  font-size:.76rem;font-weight:800;line-height:1.2;
+  color:#966114;background:#fff4df;border:1px solid #f1e0ba;
+  padding:5px 7px;border-radius:8px;text-align:center;
+}
+.work-input-v2-page .vacation-heading-status.is-complete{
+  color:#087f79;background:#e5f5f1;border-color:#cce7e0;
+}
+@keyframes attendance-reveal{
+  from{grid-template-rows:0fr;opacity:0}
+  to{grid-template-rows:1fr;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .work-input-v2-page .product-attendance-dropdown{animation:none}
+}
+@media(max-width:360px){
+  .work-input-v2-page .vacation-heading{gap:6px}
+  .work-input-v2-page .vacation-heading-status{font-size:.7rem;padding:5px}
+}
+
+/* Fifth paid-leave option: keep one compact row and preserve the shared card heights. */
+.work-input-v2-page .vacation-option-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.work-input-v2-page .vacation-option-grid .work-card-option{padding-inline:2px;min-width:0}
+.work-input-v2-page .vacation-option-grid .work-card-option span{white-space:nowrap}
+.work-input-v2-page .vacation-balance-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.work-input-v2-page .vacation-balance-strip span.checkup-balance{background:#fceef0;border-color:#efdce0;color:#a94b61}
+.work-card-option.vacation-checkup.selected{color:#a94b61;background:#fceef0;border-color:#d49aa7}
+.calendar-record-pill.checkup{background:#fceef0;color:#a94b61}
+.balance-leaves .leave-checkup b{color:#a94b61}
+.balance-leaves .leave-checkup>span::before{background:#d28a9d}
+.harbor-home .balance-leaves{gap:4px}
+.harbor-home .balance-leaves>span{min-height:25px;padding-block:3px}
+@media(min-height:730px) and (min-width:361px){
+  .harbor-home .balance-leaves{gap:5px}
+  .harbor-home .balance-leaves>span{min-height:29px;padding-block:4px}
+}
+/* Keep all four equally sized home cards above the tab bar after adding checkup. */
+.harbor-home.app-shell{
+  --home-detail-height:clamp(71px,calc((100dvh - 487px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .25),108px);
+}
+/* Child heights remain equal on the compact and normal-sized handsets. */
+.harbor-home.app-shell {
+  --home-detail-height:clamp(78px,calc((100dvh - 455px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .25),102px);
+}
+.harbor-home .balance-leaves>span{line-height:1.15}
+@media(max-height:729px),(max-width:360px){
+  .harbor-home .harbor-balance{padding:8px 10px 16px}
+  .harbor-home .balance-leaves{gap:3px}
+  .harbor-home .balance-leaves>span{min-height:23px;padding:2px 5px;line-height:1.1}
+  .harbor-home .balance-leaves b{font-size:.88rem}
+  .harbor-home .balance-leaves .birthday-value{font-size:.74rem}
+}
+@media(min-height:730px) and (min-width:361px){
+  .harbor-home .harbor-balance{padding:10px 14px 20px}
+  .harbor-home .balance-leaves{gap:4px}
+  .harbor-home .balance-leaves>span{min-height:28px;padding-block:3px}
+}
+
+/* Settings: compact work grid, a single birthday row, and expandable release notes. */
+.settings-page.app-shell{gap:8px}
+.settings-page .settings-card,.settings-page .data-management-card,.settings-page .compact-app-info{padding:10px;gap:8px}
+.settings-page .settings-card-heading{gap:8px;min-width:0}
+.settings-page .settings-card-heading>.section-icon-badge,.settings-page .compact-app-heading>.section-icon-badge{width:32px;height:32px;border-radius:9px;flex:0 0 32px}
+.settings-page .settings-card-heading>.section-icon-badge svg,.settings-page .compact-app-heading>.section-icon-badge svg{width:19px;height:19px}
+.settings-page .settings-card-heading h2{font-size:.98rem}
+.settings-page .settings-card-heading p{font-size:.72rem;line-height:1.35}
+.settings-annual-pill{margin-left:auto;display:grid;gap:3px;flex:0 0 auto;text-align:right;background:#edf5fd;border:1px solid #d8e7f5;color:#176cb5;border-radius:10px;padding:5px 7px}
+.settings-annual-pill small{font-size:.66rem;color:#547590;font-weight:700}
+.settings-annual-pill strong{font-size:.87rem;line-height:1.1;white-space:nowrap}
+.compact-settings-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.settings-page .compact-settings-fields .settings-field{padding:6px 5px;gap:3px;border-radius:10px;text-align:center;box-shadow:none;min-width:0}
+.settings-page .compact-settings-fields .settings-field>span{font-size:.77rem;white-space:nowrap;line-height:1.15}
+.settings-page .compact-settings-fields .settings-field input{min-height:38px;padding:0 4px;border-radius:8px;text-align:center;font-size:16px}
+.birthday-settings-row{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:6px}
+.birthday-inline-field{display:flex;align-items:center;gap:4px;min-width:0;padding:0 7px;background:#f6f9fa;border:1px solid #dce6ef;border-radius:10px;min-height:44px}
+.birthday-inline-field input,.birthday-inline-field select{border:0;background:transparent;min-width:0;width:100%;height:42px;color:#203643;font-weight:800;font-size:16px}
+.birthday-inline-field input{text-align:center;appearance:textfield;-moz-appearance:textfield}
+.birthday-inline-field input::-webkit-inner-spin-button,.birthday-inline-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.birthday-inline-field span:not(.sr-only){font-size:.84rem;color:#637985;font-weight:750}
+.birthday-inline-field select{font-size:16px}
+.settings-page .compact-settings-save{min-height:46px;width:100%;font-size:1rem;border-radius:12px}
+.settings-page .data-management-actions{gap:6px}
+.settings-page .data-management-actions button{min-height:43px;font-size:.85rem;border-radius:10px;line-height:1.2}
+.settings-page .data-management-actions button:nth-child(2),.settings-page .data-management-actions .settings-setup-button{background:#edf5fa;color:#176cb5;border:1px solid #d5e4ef}
+.settings-page .data-management-actions .settings-reset-button{background:#fff;color:#a33d48;border:1px solid #e4cbd0}
+.settings-page .compact-app-info{display:grid;justify-items:stretch;text-align:left;background:white}
+.compact-app-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.compact-app-heading>div{min-width:0;flex:1}
+.settings-page .compact-app-heading strong{font-size:1rem}
+.settings-page .compact-app-heading p{font-size:.72rem;color:#6b7f89;font-weight:650;margin-top:3px}
+.settings-page .compact-app-heading .compact-version{font-size:.7rem;color:#087f79;font-weight:800;white-space:nowrap;background:#e4f4ee;padding:5px 6px;border-radius:8px}
+.release-notes summary{list-style:none;cursor:pointer}
+.release-notes summary::-webkit-details-marker{display:none}
+.release-notes>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 10px;border:1px solid #dbe8e8;border-radius:10px;color:#087f79;background:#edf7f4;font-size:.88rem;font-weight:800}
+.release-notes>summary>span{color:#087f79;font-size:1.15rem}
+.release-notes[open]>summary>span{transform:rotate(180deg)}
+.release-notes-list{display:grid;gap:6px;margin-top:8px}
+.release-entry{border:1px solid #e0e8eb;border-radius:9px;padding:0 8px;background:#f8fafb}
+.release-entry>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+.release-entry>summary span{font-size:.82rem;color:#203643;font-weight:800;overflow-wrap:anywhere}
+.release-entry>summary b,.release-entry>summary small{font-size:.7rem;white-space:nowrap;color:#647783}
+.release-entry>summary b{color:#087f79}
+.release-entry ul{padding-left:18px;margin:0 0 9px;font-size:.83rem;line-height:1.5;color:#526b81}
+.release-entry li+li{margin-top:4px}
+@media(max-width:360px){
+  .settings-page .settings-card,.settings-page .data-management-card,.settings-page .compact-app-info{padding:9px}
+  .settings-page .settings-card-heading{gap:5px}
+  .settings-page .settings-card-heading p{font-size:.68rem}
+  .settings-annual-pill{padding:4px 5px}
+  .birthday-settings-row{gap:5px}
+}
+.settings-page .subpage-header{min-height:64px}
+.settings-page .subpage-header .harbor-sticker{max-height:66px}
+.settings-page .release-notes>summary.compact-app-heading{
+  background:none;border:0;justify-content:flex-start;min-height:57px;padding:0;gap:7px
+}
+.settings-page .release-notes>summary.compact-app-heading>span{transform:none}
+.settings-page .release-notes>summary.compact-app-heading .compact-version{font-size:.7rem;color:#087f79}
+.settings-page .release-notes>summary.compact-app-heading .release-chevron{font-size:1.15rem;color:#087f79;margin-left:0}
+.settings-page .release-notes[open]>summary.compact-app-heading .release-chevron{transform:rotate(180deg)}
+.settings-page .release-notes>summary.compact-app-heading p:first-of-type{font-size:.75rem;color:#087f79;font-weight:800}
+@media(max-height:729px){
+ .settings-page.app-shell{gap:6px}
+ .settings-page .subpage-header{min-height:58px}
+ .settings-page .subpage-header .harbor-sticker{max-height:58px}
+ .settings-page .settings-card,.settings-page .data-management-card,.settings-page .compact-app-info{padding:8px;gap:6px}
+}
+
+/* No opening or accumulated balance in ordinary settings. */
+.settings-page .ordinary-leave-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-page .ordinary-leave-fields .settings-field{display:flex;align-items:center;padding:5px 7px;gap:6px;min-height:48px}
+.settings-page .ordinary-leave-fields .settings-field>span{flex:1;text-align:left;white-space:normal}
+.settings-page .ordinary-leave-fields .settings-field input{width:48%;min-height:36px;flex:0 0 48%;padding:0 3px}
+.unhyu-adjustment>summary{list-style:none;cursor:pointer;min-height:43px;display:flex;align-items:center;gap:7px;justify-content:space-between;border:1px solid #dce7e9;border-radius:10px;padding:0 9px;background:#f7fafb}
+.unhyu-adjustment>summary::-webkit-details-marker{display:none}
+.unhyu-adjustment>summary span:first-child{font-size:.86rem;font-weight:800;color:#476777}
+.unhyu-adjustment>summary small{font-size:.71rem;font-weight:700;color:#6c818d;margin-left:auto}
+.unhyu-adjustment>summary span:last-child{font-size:1.05rem;color:#087f79}
+.unhyu-adjustment[open]>summary span:last-child{transform:rotate(180deg)}
+.unhyu-adjustment-inner{display:grid;gap:8px;padding:9px 1px 0}
+.unhyu-adjustment-inner>p{font-size:.8rem;line-height:1.45;font-weight:650;color:#647783;margin:0}
+.unhyu-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.unhyu-breakdown>span{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#eef4f5;border-radius:8px;padding:7px;font-size:.73rem}
+.unhyu-breakdown b{font-size:.83rem;color:#49626d}
+.adjustment-field>span:first-child{flex:1;font-weight:800;color:#203643}
+.adjustment-field input{width:70px;flex:0 1 70px}
+.settings-page .adjustment-apply{min-height:44px;font-size:.85rem}
+.setup-opening-unhyu .opening-unhyu-field{display:flex;align-items:center;gap:10px}
+.setup-opening-unhyu .opening-unhyu-field span{flex:1}
+.setup-opening-unhyu .opening-unhyu-field input{width:42%;min-width:0;text-align:center}
+.setup-opening-hint{margin:0;font-size:.8rem;font-weight:650;line-height:1.45;color:#647783}
+.setup-error{font-size:.85rem;color:#a33d48;font-weight:750}
+
+/* Larger bottom tabs, with clear text and safe-area-aware spacing. */
+:root{--bottom-tab-height:69px}
+.bottom-nav-item{min-height:68px;gap:4px;padding:6px 3px 7px;font-size:.81rem}
+.bottom-nav-item span{width:34px;height:34px;border-radius:12px}
+.bottom-nav-item svg{width:26px;height:26px}
+.app-shell:not(.harbor-home):not(.setup-page){padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.harbor-home.app-shell{padding-bottom:calc(81px + env(safe-area-inset-bottom));--home-detail-height:clamp(78px,calc((100dvh - 455px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .25),102px)}
+.work-record-actions{bottom:calc(var(--bottom-tab-height) + 10px + env(safe-area-inset-bottom))}
+@media(max-height:729px),(max-width:360px){
+  .harbor-home.app-shell{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+}
+/* Native vertical scrolling and pinch zoom remain available; horizontal touch
+   movement on the five primary routes belongs to tab navigation. */
+.tab-swipe-enabled{touch-action:pan-y pinch-zoom}
+.tab-swipe-left>.app-shell{animation:tab-enter-right 180ms ease-out}
+.tab-swipe-right>.app-shell{animation:tab-enter-left 180ms ease-out}
+@keyframes tab-enter-right{from{transform:translateX(15px);opacity:.88}to{transform:translateX(0);opacity:1}}
+@keyframes tab-enter-left{from{transform:translateX(-15px);opacity:.88}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tab-swipe-left>.app-shell,.tab-swipe-right>.app-shell{animation:none}}
+
+/* Restore the clear status hierarchy and semantic colours of the installed app. */
+.harbor-home .harbor-today.record-missing{background:#fff2f4;border-color:#f3c4cf}
+.harbor-home .harbor-today.record-complete{background:#eff6ff;border-color:#c5dcf3}
+.harbor-home .harbor-today.record-missing .harbor-small-icon{color:#b83b55;background:#fbe0e7}
+.harbor-home .harbor-today.record-complete .harbor-small-icon{color:#176cb5;background:#dbeafa}
+.harbor-home .harbor-today.record-missing .harbor-action{color:#fff;background:#b83b55}
+.harbor-home .harbor-today.record-complete .harbor-action{color:#fff;background:#176cb5}
+.harbor-home .harbor-today-label{gap:2px}
+.harbor-home .harbor-today-label .today-kicker{font-size:.72rem;font-weight:750;line-height:1.1;color:#536b76}
+.harbor-home .harbor-today-label .today-state{font-size:1.05rem;line-height:1.12;letter-spacing:-.035em}
+.harbor-home .record-missing .today-state{color:#b83b55}
+.harbor-home .record-complete .today-state{color:#176cb5}
+.harbor-home .harbor-today-label small{font-size:.73rem;line-height:1.2}
+@media(max-width:360px){
+ .harbor-home .harbor-today-label .today-kicker{font-size:.69rem}
+ .harbor-home .harbor-today-label .today-state{font-size:.96rem}
+ .harbor-home .harbor-today-label small{font-size:.68rem}
+}
+/* Two actual neighbouring pages are composited side by side. The incoming
+   view is inert and clipped at the viewport; the bottom tabs stay stationary. */
+.tab-swipe-enabled{touch-action:pan-y pinch-zoom;overflow-x:clip}
+.tab-swipe-paging>.app-shell{transform:translate3d(var(--tab-drag-x,0px),0,0);will-change:transform}
+.tab-swipe-preview{
+  position:fixed;top:0;bottom:0;left:50%;width:min(100%,480px);z-index:19;
+  overflow:hidden;pointer-events:none;background:#f4f8fb;will-change:transform;
+  transform:translate3d(calc(-50% + var(--tab-drag-x,0px) + var(--tab-neighbor-offset)),0,0);
+}
+.tab-swipe-preview.from-left{--tab-neighbor-offset:var(--tab-slide-width,100vw)}
+.tab-swipe-preview.from-right{--tab-neighbor-offset:calc(-1 * var(--tab-slide-width,100vw))}
+.tab-swipe-preview>.app-shell{width:100%;min-height:100dvh;margin:0}
+.tab-swipe-settling>.app-shell,.tab-swipe-settling>.tab-swipe-preview{
+ transition:transform 300ms cubic-bezier(.21,.78,.24,1);
+}
+@media(prefers-reduced-motion:reduce){.tab-swipe-settling>.app-shell,.tab-swipe-settling>.tab-swipe-preview{transition:none}}

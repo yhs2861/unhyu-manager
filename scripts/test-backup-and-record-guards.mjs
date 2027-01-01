@@ -35,6 +35,7 @@ const result = await build({
       const settings = restoreBackup(original);
       assert.equal(settings.currentUnhyu, 3, 'legacy backup restores without later optional fields');
       assert.equal(getRecords()[0].memo, '기존 기록');
+      assert.equal(settings.checkupVacation, 0, 'old backups do not receive unconfirmed checkup leave');
       const previous = [...data];
       const record = original.records[0];
       const invalid = [
@@ -68,6 +69,12 @@ const result = await build({
       }
       assert.equal(restoreBackup(replacement).annualVacationByYear?.['2027'].firstHalfAnnual, 4);
       assert.equal(getRecords()[0].memo, '새 데이터');
+      const checkupBackup = {...original, settings:{...oldSettings, checkupVacation:0},records:[{...record,productWork:'dayNight',carWork:'product',productPoint:2,carPoint:2,difference:0,vacationType:'checkup',vacationUsages:{checkup:1},dayNightWork:{day:'product',night:'checkup'}}]};
+      assert.equal(restoreBackup(checkupBackup).checkupVacation,0);
+      assert.deepEqual(getRecords()[0].dayNightWork,{day:'product',night:'checkup'});
+      assert.deepEqual(getRecords()[0].vacationUsages,{checkup:1});
+      assert.throws(()=>restoreBackup({...checkupBackup,settings:{...oldSettings,checkupVacation:2}}),BackupValidationError);
+      assert.throws(()=>restoreBackup({...checkupBackup,records:[{...checkupBackup.records[0],vacationUsages:{checkup:2}}]}),BackupValidationError);
       console.log('정상·구형 백업 복원, 잘못된 파일 거부, 저장 실패 복구 및 중복 저장 방지 검증 통과');
     `,
   },

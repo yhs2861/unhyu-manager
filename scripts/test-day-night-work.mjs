@@ -14,6 +14,7 @@ const testSource = String.raw`
     firstHalfAnnual: 10,
     secondHalfAnnual: 10,
     specialVacation: 10,
+    checkupVacation: 1,
     birthdayCalendarType: 'solar',
     birthdayMonth: 10,
     birthdayDay: 1,
@@ -24,6 +25,9 @@ const testSource = String.raw`
     { day: 'product', night: 'product', carWork: 'product', carPoint: 2, usages: {}, unhyu: 0 },
     { day: 'product', night: 'ilhyu', carWork: 'product', carPoint: 2, usages: { ilhyu: 1 }, unhyu: 0 },
     { day: 'special', night: 'product', carWork: 'product', carPoint: 2, usages: { special: 1 }, unhyu: 0 },
+    { day: 'product', night: 'checkup', carWork: 'product', carPoint: 2, usages: { checkup: 1 }, unhyu: 0 },
+    { day: 'checkup', night: 'special', carWork: 'none', carPoint: 2, usages: { checkup: 1, special: 1 }, unhyu: 0 },
+    { day: 'checkup', night: 'unhyu', carWork: 'none', carPoint: 1, usages: { checkup: 1, unhyu: 1 }, unhyu: -1 },
     { day: 'product', night: 'birthday', carWork: 'product', carPoint: 2, usages: { birthday: 1 }, unhyu: 0 },
     { day: 'product', night: 'unhyu', carWork: 'product', carPoint: 1, usages: { unhyu: 1 }, unhyu: -1 },
     { day: 'unhyu', night: 'product', carWork: 'product', carPoint: 1, usages: { unhyu: 1 }, unhyu: -1 },
@@ -70,6 +74,7 @@ const testSource = String.raw`
       10 - Number(testCase.usages.special ?? 0),
       '특휴 잔액 반영',
     );
+    assert.equal(appliedSettings.checkupVacation, 1 - Number(testCase.usages.checkup ?? 0), '독립 검진 잔액');
     assert.deepEqual(
       applyRecordToSettings(appliedSettings, record, -1),
       baseSettings,
@@ -77,6 +82,12 @@ const testSource = String.raw`
     );
   });
 
+  const single = {id:'checkup-single',date:'2026-12-31',productWork:'day',carWork:'none',...calculate('day','none'),absence:false,vacationType:'checkup',vacationUsages:{checkup:1},memo:'',createdAt:'',updatedAt:''};
+  const singleApplied=applyRecordToSettings(baseSettings,single,1);
+  assert.equal(singleApplied.checkupVacation,0);
+  assert.equal(singleApplied.currentUnhyu,baseSettings.currentUnhyu);
+  assert.equal(singleApplied.specialVacation,baseSettings.specialVacation);
+  assert.deepEqual(applyRecordToSettings(singleApplied,single,-1),baseSettings);
   const legacy = calculate('dayNight', 'product');
   assert.deepEqual(legacy, { productPoint: 2, carPoint: 2, difference: 0 });
 
@@ -119,4 +130,4 @@ const result = await build({
 assert.equal(result.outputFiles.length, 1);
 const bundledTest = result.outputFiles[0].text;
 await import(`data:text/javascript;base64,${Buffer.from(bundledTest).toString('base64')}`);
-console.log('주야 세부 근무 계산 9개 사례, 결근 및 과거 기록 호환성 검증 통과');
+console.log('주야 세부 근무 계산 및 검진 13개 사례, 결근 및 과거 기록 호환성 검증 통과');

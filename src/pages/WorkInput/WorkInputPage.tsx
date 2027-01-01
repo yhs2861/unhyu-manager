@@ -1,3 +1,5 @@
+import { MarineGlyph } from '../../components/MarineIcons';
+import HarborHeader from '../../components/HarborHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { calculate } from '../../engine/WorkCalculator';
@@ -66,6 +68,7 @@ const vacationOptions: Option<Exclude<VacationType, 'none'>>[] = [
   { icon: '📘', label: '일휴', value: 'ilhyu' },
   { icon: '💜', label: '특휴', value: 'special' },
   { icon: '🎂', label: '생휴', value: 'birthday' },
+  { icon: '🩺', label: '검진', value: 'checkup' },
 ];
 
 const productAttendanceOptions: Option<ProductAttendanceTime>[] = [
@@ -79,6 +82,7 @@ const vacationLabels: Record<DayNightVacationType, string> = {
   ilhyu: '일휴',
   special: '특휴',
   birthday: '생휴',
+  checkup: '검진',
 };
 
 function createRecordId() {
@@ -227,7 +231,7 @@ function getVacationTypeCapacity(
     return Math.min(requiredVacation, availableSpecialVacation);
   }
 
-  if (type === 'birthday') {
+  if (type === 'birthday' || type === 'checkup') {
     return Math.min(requiredVacation, 1);
   }
 
@@ -307,6 +311,10 @@ function validateVacationBalance(
     return '특휴가 없습니다.';
   }
 
+  if (usages.checkup > 0 && (usages.checkup !== 1 || (settings.checkupVacation ?? 0) < 1)) {
+    return '사용 가능한 검진 휴가가 없습니다.';
+  }
+
   if (usages.ilhyu > 0) {
     if (getCurrentAnnualVacationRemaining(settings, record.date) < usages.ilhyu) {
       return '일휴가 없습니다.';
@@ -358,9 +366,11 @@ function WorkInputPage() {
   );
   const [memo, setMemo] = useState(() => existingRecord?.memo ?? '');
   const [snackbarMessage, setSnackbarMessage] = useState('');
+  const [swipeDirty, setSwipeDirty] = useState(false);
 
   useEffect(() => {
     const record = getRecordByDate(date);
+    setSwipeDirty(false);
     setExistingRecord(record);
     setProductWork(record?.productWork ?? 'none');
     setCarWork(record?.carWork ?? 'none');
@@ -487,6 +497,7 @@ function WorkInputPage() {
       return;
     }
 
+    setSwipeDirty(true);
     const isNextSingleProductWork = nextProductWork === 'day' || nextProductWork === 'night';
     const nextAbsenceUnits =
       nextProductWork === 'none'
@@ -521,6 +532,7 @@ function WorkInputPage() {
       return;
     }
 
+    setSwipeDirty(true);
     setCarWork(nextCarWork);
     setAbsenceUnits(0);
     setProductAttendanceTime(undefined);
@@ -536,6 +548,7 @@ function WorkInputPage() {
   const handleProductAttendanceSelect = (nextAttendanceTime: ProductAttendanceTime) => {
     if (nextAttendanceTime === productAttendanceTime) return;
 
+    setSwipeDirty(true);
     setProductAttendanceTime(nextAttendanceTime);
     setUsesDayNightDetails(true);
     setVacationOrder([]);
@@ -544,6 +557,7 @@ function WorkInputPage() {
   };
 
   const handleVacationSelect = (type: VacationUsageType) => {
+    setSwipeDirty(true);
     const nextUsages = getNextVacationUsages(
       vacationUsages,
       type,
@@ -576,6 +590,7 @@ function WorkInputPage() {
 
   const handleAbsenceSelect = () => {
     if (!canMarkAbsence) return;
+    setSwipeDirty(true);
     if (canMarkSingleAbsence) {
       if (absenceUnits > 0) {
         setAbsenceUnits(0);
@@ -683,6 +698,7 @@ function WorkInputPage() {
       return;
     }
 
+    setSwipeDirty(false);
     setSnackbarMessage('저장되었습니다.');
     window.setTimeout(() => {
       setSnackbarMessage('');
@@ -718,14 +734,8 @@ function WorkInputPage() {
   };
 
   return (
-    <main className="app-shell work-input-page work-input-v2-page">
-      <header className="work-input-header work-input-v2-header">
-        <div>
-          <h1>입력</h1>
-          <p>근무와 휴가 처리</p>
-        </div>
-        <span>📅 {formatDateWithWeekday(date)}</span>
-      </header>
+    <main className="app-shell work-input-page work-input-v2-page" data-swipe-dirty={swipeDirty}>
+      <HarborHeader title="근태 입력" subtitle="근무와 휴가 처리" />
 
       <section className="date-navigator-card" aria-label="입력 날짜 선택">
         <button type="button" aria-label="이전날" onClick={() => navigateToDate(addDays(date, -1))}>
@@ -754,13 +764,12 @@ function WorkInputPage() {
         <span>운휴 {totalUnhyu}</span>
         <span>일휴 {currentAnnualVacation}</span>
         <span>특휴 {getSpecialVacationRemaining(settings, date)}</span>
+        <span className="checkup-balance">검진 {settings.checkupVacation ?? 0}</span>
       </section>
 
       <section className="work-section work-choice-section" aria-labelledby="product-work-title">
         <div className="work-section-heading">
-          <span className="section-icon-badge product" aria-hidden="true">
-            ⚓
-          </span>
+          <span className="section-icon-badge product" aria-hidden="true"><MarineGlyph symbol="⚓"/></span>
           <div>
             <h2 id="product-work-title">제품부두</h2>
             <span>근무 형태 선택</span>
@@ -771,15 +780,13 @@ function WorkInputPage() {
             <button
               aria-pressed={productWork === option.value}
               className={
-                productWork === option.value
-                  ? 'work-option work-card-option selected'
-                  : 'work-option work-card-option'
+                `work-option work-card-option choice-product-${option.value}${productWork === option.value ? ' selected' : ''}`
               }
               key={option.value}
               type="button"
               onClick={() => handleProductWorkSelect(option.value)}
             >
-              <em aria-hidden="true">{option.icon}</em>
+              <em aria-hidden="true"><MarineGlyph symbol={option.icon}/></em>
               <span>{option.label}</span>
             </button>
           ))}
@@ -788,9 +795,7 @@ function WorkInputPage() {
 
       <section className="work-section work-choice-section" aria-labelledby="car-work-title">
         <div className="work-section-heading">
-          <span className="section-icon-badge car" aria-hidden="true">
-            🚗
-          </span>
+          <span className="section-icon-badge car" aria-hidden="true"><MarineGlyph symbol="🚗"/></span>
           <div>
             <h2 id="car-work-title">자동차부두</h2>
             <span>{isSingleAbsenceRecord ? '결근 처리 중' : '근무 형태 선택'}</span>
@@ -800,10 +805,10 @@ function WorkInputPage() {
           {carOptions.map((option) => (
             <button
               aria-pressed={carWork === option.value}
+              aria-expanded={option.value === 'product' && productWork === 'dayNight' ? carWork === 'product' : undefined}
+              aria-controls={option.value === 'product' && productWork === 'dayNight' && carWork === 'product' ? 'product-attendance-options' : undefined}
               className={
-                carWork === option.value
-                  ? 'work-option work-card-option selected'
-                  : 'work-option work-card-option'
+                `work-option work-card-option choice-car-${option.value}${carWork === option.value ? ' selected' : ''}`
               }
               disabled={
                 isSingleAbsenceRecord ||
@@ -813,53 +818,37 @@ function WorkInputPage() {
               type="button"
               onClick={() => handleCarWorkSelect(option.value)}
             >
-              <em aria-hidden="true">{option.icon}</em>
+              <em aria-hidden="true"><MarineGlyph symbol={option.icon}/></em>
               <span>{option.label}</span>
             </button>
           ))}
         </div>
-      </section>
-
-      {productWork === 'dayNight' && carWork === 'product' ? (
-        <section
-          className="work-section work-choice-section compact-work-section"
-          aria-labelledby="product-attendance-title"
-        >
-          <div className="work-section-heading compact-heading">
-            <span className="section-icon-badge product" aria-hidden="true">
-              🕒
-            </span>
-            <div>
-              <h2 id="product-attendance-title">제품 출근시간</h2>
-              <span>실제 제품 출근 시간 선택</span>
+        {productWork === 'dayNight' && carWork === 'product' ? (
+          <div id="product-attendance-options" className="product-attendance-dropdown">
+            <div className="product-attendance-dropdown-inner">
+              <p id="product-attendance-title">실제 제품 출근시간</p>
+              <div className="work-option-grid three-option-grid" role="group" aria-labelledby="product-attendance-title">
+                {productAttendanceOptions.map((option) => (
+                  <button
+                    aria-pressed={productAttendanceTime === option.value}
+                    className={`work-option work-card-option attendance-time-option choice-product-${option.value}${productAttendanceTime === option.value ? ' selected' : ''}`}
+                    key={option.value}
+                    type="button"
+                    onClick={() => handleProductAttendanceSelect(option.value)}
+                  >
+                    <span>{option.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="work-option-grid work-card-grid three-option-grid">
-            {productAttendanceOptions.map((option) => (
-              <button
-                aria-pressed={productAttendanceTime === option.value}
-                className={
-                  productAttendanceTime === option.value
-                    ? 'work-option work-card-option selected'
-                    : 'work-option work-card-option'
-                }
-                key={option.value}
-                type="button"
-                onClick={() => handleProductAttendanceSelect(option.value)}
-              >
-                <span>{option.label}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
+        ) : null}
+      </section>
 
       {needsVacation ? (
         <section className="work-section work-choice-section" aria-labelledby="vacation-title">
-          <div className="work-section-heading">
-            <span className="section-icon-badge vacation" aria-hidden="true">
-              🌿
-            </span>
+          <div className="work-section-heading vacation-heading">
+            <span className="section-icon-badge vacation" aria-hidden="true"><MarineGlyph symbol="🌿"/></span>
             <div>
               <h2 id="vacation-title">{vacationTitle}</h2>
               <span>
@@ -867,8 +856,16 @@ function WorkInputPage() {
                 {formatVacationUsage(selectedVacationTotal)}일 선택
               </span>
             </div>
+            <span
+              className={`vacation-heading-status${selectedTreatmentTotal === requiredVacation ? ' is-complete' : ''}`}
+              role="status"
+            >
+              {selectedTreatmentTotal === requiredVacation
+                ? '선택 완료'
+                : `필요 ${formatVacationUsage(Math.max(requiredVacation - selectedTreatmentTotal, 0))}일 남음`}
+            </span>
           </div>
-          <div className="work-option-grid work-card-grid">
+          <div className="work-option-grid work-card-grid vacation-option-grid">
             {vacationOptions.map((option) => (
               <button
                 aria-pressed={vacationUsages[option.value] > 0}
@@ -881,7 +878,7 @@ function WorkInputPage() {
                 type="button"
                 onClick={() => handleVacationSelect(option.value)}
               >
-                <em aria-hidden="true">{option.icon}</em>
+                <em aria-hidden="true"><MarineGlyph symbol={option.icon}/></em>
                 <span>
                   {option.label}
                   {vacationUsages[option.value] > 0
@@ -905,7 +902,7 @@ function WorkInputPage() {
                         className={isSelected ? 'selected' : ''}
                         key={`${order[0]}-${order[1]}`}
                         type="button"
-                        onClick={() => setVacationOrder(order)}
+                        onClick={() => { setSwipeDirty(true); setVacationOrder(order); }}
                       >
                         주간 {vacationLabels[order[0]]} · 야간 {vacationLabels[order[1]]}
                       </button>
@@ -915,22 +912,13 @@ function WorkInputPage() {
               </div>
             </div>
           ) : null}
-          <p className="vacation-selection-summary">
-            {selectedTreatmentTotal === requiredVacation
-              ? '선택 완료'
-              : `필요 ${formatVacationUsage(
-                  Math.max(requiredVacation - selectedTreatmentTotal, 0),
-                )}일 남음`}
-          </p>
         </section>
       ) : null}
 
       <section className={getResultClassName(recordCalculation.difference)} aria-live="polite">
         <div className="work-result-summary">
           <div>
-            <span className="section-icon-badge result" aria-hidden="true">
-              🧮
-            </span>
+            <span className="section-icon-badge result" aria-hidden="true"><MarineGlyph symbol="🧮"/></span>
             <p>계산 결과</p>
           </div>
           <strong>
@@ -975,6 +963,9 @@ function WorkInputPage() {
               {vacationUsages.birthday > 0
                 ? `생휴 -${formatVacationUsage(vacationUsages.birthday)}`
                 : ''}
+              {vacationUsages.checkup > 0
+                ? `검진 -${formatVacationUsage(vacationUsages.checkup)} `
+                : ''}
               {absenceUnits > 0 ? ` 결근 ${formatVacationUsage(absenceUnits)}회` : ''}
             </p>
           </div>
@@ -983,9 +974,7 @@ function WorkInputPage() {
 
       <section className="work-section" aria-labelledby="memo-title">
         <div className="work-section-heading">
-          <span className="section-icon-badge memo" aria-hidden="true">
-            📝
-          </span>
+          <span className="section-icon-badge memo" aria-hidden="true"><MarineGlyph symbol="📝"/></span>
           <label htmlFor="work-memo" id="memo-title">
             메모
           </label>
@@ -995,16 +984,14 @@ function WorkInputPage() {
           placeholder="메모를 입력하세요."
           rows={5}
           value={memo}
-          onChange={(event) => setMemo(event.target.value)}
+          onChange={(event) => { setSwipeDirty(true); setMemo(event.target.value); }}
         />
       </section>
 
       {canMarkAbsence ? (
         <section className="work-section absence-section absence-card" aria-labelledby="absence-title">
           <div>
-            <span className="section-icon-badge absence" aria-hidden="true">
-              ⚠️
-            </span>
+            <span className="section-icon-badge absence" aria-hidden="true"><MarineGlyph symbol="⚠️"/></span>
             <h2 id="absence-title">결근 처리</h2>
             <p>
               {canMarkSingleAbsence

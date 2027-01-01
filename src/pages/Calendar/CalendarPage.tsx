@@ -1,3 +1,4 @@
+import HarborHeader from '../../components/HarborHeader';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MonthNavigator from '../../components/MonthNavigator';
@@ -30,6 +31,7 @@ const dayNightSlotLabels: Record<DayNightWorkSlot, string> = {
   ilhyu: '일휴',
   special: '특휴',
   birthday: '생휴',
+  checkup: '검진',
 };
 
 type CalendarDay = {
@@ -115,6 +117,7 @@ type CalendarBadgeType =
   | 'annual'
   | 'special'
   | 'birthday'
+  | 'checkup'
   | 'unhyuIncrease'
   | 'unhyuDecrease'
   | 'absence'
@@ -181,7 +184,7 @@ function getCarBadge(record: DailyRecord): CalendarDisplayBadge | null {
 function getVacationBadges(record: DailyRecord) {
   const badges: CalendarDisplayBadge[] = [];
   const usages = getRecordVacationUsages(record);
-  const hasNonUnhyuVacation = usages.ilhyu > 0 || usages.special > 0 || usages.birthday > 0;
+  const hasNonUnhyuVacation = usages.ilhyu > 0 || usages.special > 0 || usages.birthday > 0 || usages.checkup > 0;
 
   if (record.carWork === 'none' && usages.unhyu > 0 && !hasNonUnhyuVacation && !record.absence) {
     badges.push({ label: '운휴', type: 'unhyu' });
@@ -197,6 +200,10 @@ function getVacationBadges(record: DailyRecord) {
 
   if (usages.birthday > 0) {
     badges.push({ label: `생휴${formatUsageCount(usages.birthday)}`, type: 'birthday' });
+  }
+
+  if (usages.checkup > 0) {
+    badges.push({ label: `검진${formatUsageCount(usages.checkup)}`, type: 'checkup' });
   }
 
   return badges;
@@ -326,6 +333,7 @@ function CalendarPage() {
 
   return (
     <main className="app-shell calendar-page">
+      <HarborHeader title="기록 달력" subtitle="일별 근무 및 휴가 내역" />
       <MonthNavigator
         helperText="월 바로 이동"
         isPickerOpen={isMonthPickerOpen}

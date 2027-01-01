@@ -1,3 +1,5 @@
+import { PortHomeCards } from '../../port/PortInfo';
+import { HarborScene, MarineIcon, Waves } from '../../components/MarineIcons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getRecords } from '../../storage/LocalStorage';
@@ -8,7 +10,6 @@ import {
   getCurrentAnnualVacationRemaining,
 } from '../../utils/annualVacation';
 import {
-  formatBirthdaySetting,
   getBirthdayVacationRemaining,
   isBirthdayVacationMonth,
 } from '../../utils/birthdayVacation';
@@ -114,126 +115,48 @@ function HomePage() {
   const netUnhyuTone = getUnhyuToneClassName(netUnhyu);
 
   return (
-    <main className="app-shell home-page home-v2-page">
-      <header className="home-v2-header">
-        <div>
+    <main className="app-shell home-page harbor-home">
+      <header className="harbor-header">
+        <div className="harbor-heading">
+          <p>GWANGYANG PORT</p>
           <h1>운휴매니저</h1>
-          <p>오늘의 운휴</p>
+          <time dateTime={todayDate}>{formatDateWithWeekday(todayDate)}</time>
         </div>
-        <span>📅 {formatDateWithWeekday(todayDate)}</span>
+        <HarborScene />
       </header>
+      <section className="harbor-balance" aria-label="휴가 현황">
+        <div className="balance-primary">
+          <button type="button" className={`balance-main balance-${getUnhyuToneClassName(totalUnhyu)}`} onClick={() => navigate('/statistics')}>
+            <span>현재 운휴</span>
+            <strong>{formatDayValue(totalUnhyu).slice(0,-1)}<small>일</small></strong>
+            <span className="carry-over">이월 {formatSignedDayValue(monthOpeningUnhyu)} 포함</span>
+          </button>
+          <button type="button" className="balance-leaves" onClick={() => navigate('/settings')} aria-label="휴가 설정 및 잔여량">
+            <span className="leave-annual"><span>일휴<small>{getCurrentAnnualVacationLabel(todayDate).startsWith('1월') ? '상반기' : '하반기'}</small></span><b>{formatDayValue(annualVacation)}</b></span>
+            <span className="leave-special"><span>특휴</span><b>{formatDayValue(getSpecialVacationRemaining(settings, todayDate))}</b></span>
+            <span className="leave-checkup"><span>검진</span><b>{formatDayValue(settings.checkupVacation ?? 0)}</b></span>
+            <span className={`leave-birthday ${isBirthdayMonth && birthdayVacationRemaining>0 ? "available" : ""}`}><span>생휴</span><b className="birthday-value">{isBirthdayMonth ? formatDayValue(birthdayVacationRemaining) : '해당 없음'}</b></span>
+          </button>
+        </div>
+        <Waves />
+        <span className="sr-only">생휴 {birthdayVacationStatus}</span>
+      </section>
 
-      <button
-        className="home-card home-dashboard-card home-primary-card"
-        type="button"
-        onClick={() => navigate('/statistics')}
-      >
-        <span className="home-icon-badge balance" aria-hidden="true">
-          🗓️
-        </span>
-        <span className="home-card-content">
-          <span className="home-card-label">총 운휴</span>
-          <strong>{formatDayValue(totalUnhyu)}</strong>
-          <span>이월 {formatSignedDayValue(monthOpeningUnhyu)} 포함</span>
-        </span>
+      <button className={`harbor-today harbor-surface ${todayRecord?'record-complete':'record-missing'}`} type="button" onClick={() => navigate(`/input?date=${todayDate}`)}>
+        <span className="harbor-small-icon"><MarineIcon name={todayRecord?'check':'input'}/></span>
+        <span className="harbor-today-label"><span className="today-kicker">오늘 입력</span><b className="today-state">{todayRecord ? '입력 완료' : '입력 필요'}</b><small>{todayRecord ? todayRecordSummary : '오늘 입력이 없습니다.'}</small></span>
+        <span className="harbor-action">{todayRecord ? '수정' : '입력하기'}</span>
       </button>
 
-      <button
-        className={
-          todayRecord
-            ? 'home-card home-dashboard-card home-today-card complete'
-            : 'home-card home-dashboard-card home-today-card missing'
-        }
-        type="button"
-        onClick={() => navigate(`/input?date=${todayDate}`)}
-      >
-        <span className="home-icon-badge today" aria-hidden="true">
-          ✅
-        </span>
-        {todayRecord ? (
-          <span className="home-card-content">
-            <span className="home-card-label">오늘 입력</span>
-            <strong>입력 완료</strong>
-            <span>{todayRecordSummary}</span>
-          </span>
-        ) : (
-          <span className="home-card-content">
-            <span className="home-card-label">오늘 입력</span>
-            <strong>입력 필요</strong>
-            <span>오늘 입력이 없습니다.</span>
-          </span>
-        )}
-        <span className="home-card-action">{todayRecord ? '수정' : '입력하기'}</span>
-      </button>
+      <PortHomeCards />
 
-      <button
-        className="home-card home-dashboard-card home-month-card"
-        type="button"
-        onClick={() => navigate('/statistics')}
-      >
-        <span className="home-icon-badge month" aria-hidden="true">
-          📆
-        </span>
-        <span className="home-card-content">
-          <span className="home-card-title-row">
-            <span className="home-card-label">이번 달 요약</span>
-            <span>{currentMonth}</span>
-          </span>
-        </span>
-        <dl className="home-summary-grid">
-          <div className="product">
-            <dt>제품부두</dt>
-            <dd>{formatDayValue(productTotal)}</dd>
-          </div>
-          <div className="car">
-            <dt>자동차부두</dt>
-            <dd>{formatDayValue(carTotal)}</dd>
-          </div>
-          <div className="absence">
-            <dt>결근</dt>
-            <dd>{absenceCount}회</dd>
-          </div>
-          <div className={netUnhyuTone}>
-            <dt>순 운휴</dt>
-            <dd>{formatSignedDayValue(netUnhyu)}</dd>
-          </div>
-        </dl>
-      </button>
-
-      <button
-        className="home-card home-dashboard-card home-vacation-card"
-        type="button"
-        onClick={() => navigate('/settings')}
-      >
-        <span className="home-icon-badge vacation" aria-hidden="true">
-          🌿
-        </span>
-        <span className="home-card-content">
-          <span className="home-card-title-row">
-            <span className="home-card-label">휴가 현황</span>
-            <span>
-              일휴 {getCurrentAnnualVacationLabel(todayDate)} · 생휴{' '}
-              {formatBirthdaySetting(settings)}
-            </span>
-          </span>
-        </span>
-        <dl className="home-vacation-grid">
-          <div>
-            <dt>운휴</dt>
-            <dd>{formatDayValue(totalUnhyu)}</dd>
-          </div>
-          <div>
-            <dt>일휴</dt>
-            <dd>{formatDayValue(annualVacation)}</dd>
-          </div>
-          <div>
-            <dt>특휴</dt>
-            <dd>{formatDayValue(getSpecialVacationRemaining(settings, todayDate))}</dd>
-          </div>
-          <div>
-            <dt>생휴</dt>
-            <dd>{birthdayVacationStatus}</dd>
-          </div>
+      <button className="harbor-month harbor-surface" type="button" onClick={() => navigate('/statistics')}>
+        <span className="harbor-month-title"><b>이번 달 요약</b><small>{currentMonth}</small><MarineIcon name="chevron"/></span>
+        <dl className="harbor-metrics">
+          <div className="metric-product"><dt>제품부두</dt><dd>{formatDayValue(productTotal)}</dd></div>
+          <div className="metric-car"><dt>자동차부두</dt><dd>{formatDayValue(carTotal)}</dd></div>
+          <div className={`metric-absence ${absenceCount>0?"has-absence":""}`}><dt>결근</dt><dd>{absenceCount}회</dd></div>
+          <div className={netUnhyuTone}><dt>순 운휴</dt><dd>{formatSignedDayValue(netUnhyu)}</dd></div>
         </dl>
       </button>
     </main>

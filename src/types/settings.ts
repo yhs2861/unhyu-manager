@@ -7,6 +7,7 @@ export interface AppSettings extends AnnualVacationBalances {
   annualVacationByYear?: Record<string, AnnualVacationBalances>;
   specialVacation: number;
   specialVacationByYear?: Record<string, number>;
+  checkupVacation?: number; // manually set by each member when eligible
   birthdayCalendarType: 'solar' | 'lunar';
   birthdayMonth: number;
   birthdayDay: number;

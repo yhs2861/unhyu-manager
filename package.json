@@ -1,26 +1,33 @@
 {
   "name": "unhyu-manager",
   "private": true,
-  "version": "2.2.22",
+  "version": "3.0.0",
   "homepage": "https://yhs2861.github.io/unhyu-manager/",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && node scripts/vite-build.mjs",
-    "test": "node scripts/test-day-night-work.mjs && node scripts/test-annual-vacation-rollover.mjs && node scripts/test-backup-and-record-guards.mjs && node scripts/test-special-vacation-rollover.mjs",
+    "test": "node scripts/test-day-night-work.mjs && node scripts/test-annual-vacation-rollover.mjs && node scripts/test-backup-and-record-guards.mjs && node scripts/test-port-plan.mjs && node scripts/test-unhyu-adjustment.mjs && node scripts/test-special-vacation-rollover.mjs && node scripts/test-tab-swipe.mjs && node scripts/test-port-weather.mjs && node scripts/test-top-grid.mjs && node scripts/test-top-match.mjs && node scripts/test-quantity-evidence.mjs && node scripts/test-lower-register.mjs && node scripts/test-top-scan-worker.mjs && node scripts/test-top-publication.mjs && node scripts/test-top-remarks-viewer.mjs && node scripts/test-pilot-and-remarks-repair.mjs && node scripts/test-release-settings.mjs && node scripts/test-release-port.mjs && node scripts/test-release-ocr.mjs && node scripts/test-release-sw.mjs && node scripts/test-release-announcement.mjs && node scripts/test-staff-access.mjs && node scripts/test-original-viewer-quality.mjs && node scripts/test-automatic-backup.mjs",
     "deploy": "npm run build && node scripts/deploy.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "predev": "node scripts/assemble-ocr-assets.mjs",
+    "prebuild": "node scripts/assemble-ocr-assets.mjs"
   },
   "dependencies": {
     "@fullstackfamily/manseryeok": "^1.0.8",
+    "firebase": "^13.5.1",
+    "onnxruntime-web": "1.31.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.1"
+    "react-router-dom": "^6.30.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "fake-indexeddb": "6.2.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
   }

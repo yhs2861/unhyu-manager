@@ -1,0 +1,91 @@
+name: Refresh public pilot forecasts
+
+on:
+  schedule:
+    - cron: '35 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: port-pilot-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Read dated official pilot forecasts, public CTN-4 to 7 only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, re, urllib.request, urllib.parse, urllib.error, os, base64, time
+          from html.parser import HTMLParser
+          from html import unescape
+          kst=dt.timezone(dt.timedelta(hours=9))
+          now=dt.datetime.now(kst)
+          endpoint="http://www.yspilot.co.kr/forecast/status"
+          class Rows(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.rows=[]; self.row=None; self.cell=None; self.search=""
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=="input" and a.get("name")=="searchDate": self.search=a.get("value","")
+                  if tag=="tr": self.row=[];self.cell=None
+                  if tag in ("td","th") and self.row is not None: self.cell=[]
+              def handle_data(self,data):
+                  if self.cell is not None: self.cell.append(data)
+              def handle_endtag(self,tag):
+                  if tag in ("td","th") and self.cell is not None and self.row is not None:
+                      self.row.append(" ".join("".join(self.cell).split())); self.cell=None
+                  if tag=="tr" and self.row is not None:
+                      self.rows.append(self.row); self.row=None;self.cell=None
+          forecasts=[]; checked=[]; errors=[]
+          for delta in range(-2,7):
+              day=now.date()+dt.timedelta(days=delta); q=day.strftime("%Y%m%d")
+              try:
+                  request=urllib.request.Request(endpoint,data=urllib.parse.urlencode({"searchDate":q,"yn_cond":"N"}).encode(),headers={"User-Agent":"unhyu-manager public forecast verification","Content-Type":"application/x-www-form-urlencoded"})
+                  with urllib.request.urlopen(request,timeout=18) as resp:
+                      page=resp.read().decode("utf-8",errors="replace")
+                  parser=Rows();parser.feed(page)
+                  header=day.strftime("%Y년 %m월 %d일")
+                  if parser.search!=q or header not in page or not any("Vessel" in r and "POB" in r and "From" in r and "To" in r for r in parser.rows):
+                      raise ValueError("date/table validation failed")
+                  result=[]
+                  for r in parser.rows:
+                      if len(r)<11 or not r[0].isdigit() or not re.fullmatch(r"[A-Za-z0-9 ._-]{3,75}",r[3]):continue
+                      from_,to=r[8],r[9]
+                      if not (re.fullmatch(r"CTN-[4-7]",from_) or re.fullmatch(r"CTN-[4-7]",to)):continue
+                      if from_==to:continue
+                      name=r[3].upper();pob=r[7] if re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d",r[7]) else None
+                      # POB only; official pilot forecast is not ETB or completed docking.
+                      if re.fullmatch(r"CTN-[4-7]",to):result.append(dict(date=day.isoformat(),name=name,berth=int(to[-1]),direction="in",pob=pob))
+                      if re.fullmatch(r"CTN-[4-7]",from_):result.append(dict(date=day.isoformat(),name=name,berth=int(from_[-1]),direction="out",pob=pob))
+                  forecasts.extend(x for x in result if x not in forecasts);checked.append(day.isoformat())
+                  print(q,len(result),"public berth forecast rows")
+              except Exception as e:
+                  errors.append(day.isoformat());print(q,"unavailable",type(e).__name__)
+              time.sleep(.7)
+          if not checked or now.date().isoformat() not in checked:
+              raise SystemExit("Current dated forecast unavailable; do not replace existing data")
+          payload=dict(updatedAt=now.isoformat(),source="여수항도선사회 도선예보",checkedDates=checked,unavailableDates=errors,rows=forecasts)
+          content=json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2)+"\n"
+          token=os.environ["GH_TOKEN"]; assert token not in content
+          api="https://api.github.com/repos/yhs2861/unhyu-manager/contents/pilot.json"
+          headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}
+          sha=None
+          try:
+              with urllib.request.urlopen(urllib.request.Request(api+"?ref=port-pilot-data",headers=headers),timeout=15) as r:sha=json.load(r)["sha"]
+          except urllib.error.HTTPError as e:
+              if e.code!=404:raise SystemExit("pilot branch read failed")
+          body=dict(message="Refresh public pilot forecast CTN 4-7",content=base64.b64encode(content.encode()).decode(),branch="port-pilot-data")
+          if sha:body["sha"]=sha
+          req=urllib.request.Request(api,data=json.dumps(body).encode(),headers={**headers,"Content-Type":"application/json"},method="PUT")
+          with urllib.request.urlopen(req,timeout=25) as r:print("PASS public pilot data branch only",r.status)
+          PY
+

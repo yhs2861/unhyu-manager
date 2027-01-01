@@ -1,0 +1,37 @@
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {readFileSync} from 'node:fs';
+import {doc,setDoc,getDoc,getDocs,deleteDoc,collection,serverTimestamp,Bytes} from 'firebase/firestore';
+const env=await initializeTestEnvironment({projectId:'demo-unhyu-port',firestore:{rules:readFileSync('firestore.rules','utf8'),host:'127.0.0.1',port:8088}});
+const auth=(id)=>env.authenticatedContext(id,{email:id+'@example.test',email_verified:true}).firestore();
+const a=auth('admin'),r=auth('reader'),p=auth('pending'),u=env.unauthenticatedContext().firestore();
+const member=(db,id)=>doc(db,'portMembers',id),plan=(db)=>doc(db,'portPlans','2027-01-02');
+const content={date:'2027-01-02',sourceDate:'2027-01-02',updatedAt:'2027-01-01T13:00:00Z',ships:[]};
+try{
+ await env.withSecurityRulesDisabled(async ctx=>{await setDoc(member(ctx.firestore(),'admin'),{uid:'admin',role:'admin'});await setDoc(member(ctx.firestore(),'reader'),{uid:'reader',role:'reader'});});
+ await assertSucceeds(setDoc(member(p,'pending'),{uid:'pending',email:'pending@example.test',name:'Pending',role:'pending',requestedAt:serverTimestamp()}));
+ await assertFails(setDoc(member(p,'pending'),{role:'admin'},{merge:true}));
+ await assertFails(setDoc(member(r,'reader'),{role:'admin'},{merge:true}));
+ await assertFails(setDoc(plan(r),content));
+ await assertFails(getDoc(plan(u)));
+ await assertFails(getDoc(plan(p)));
+ await assertSucceeds(setDoc(plan(a),content));
+ await assertSucceeds(getDoc(plan(r)));
+ await assertSucceeds(setDoc(member(a,'pending'),{role:'reader'},{merge:true}));
+ await assertSucceeds(getDoc(plan(p)));
+ const top=db=>doc(db,'portTop','latest'),chunk=db=>doc(db,'portTopImages','chunk-00'),seen=(db,id)=>doc(db,'portTopSeen',id);
+ const rev='a1234567-1234-1234-1234-123456789abc',meta={revision:rev,sourceDate:'2027-01-01',updatedAt:'2027-01-01T00:00:00Z',days:['2027-01-01'],mime:'image/jpeg',size:10,chunks:1},part={revision:rev,bytes:Bytes.fromUint8Array(new Uint8Array(10))};
+ await assertSucceeds(setDoc(top(a),meta));await assertSucceeds(setDoc(chunk(a),part));
+ await assertSucceeds(getDoc(top(r)));await assertSucceeds(getDoc(chunk(r)));
+ await assertFails(getDoc(top(u)));await assertFails(getDoc(chunk(u)));await assertFails(setDoc(top(r),meta));await assertFails(setDoc(chunk(r),part));
+ await assertFails(setDoc(top(a),{...meta,days:Array(8).fill('2027-01-01')}));
+ await assertFails(setDoc(chunk(a),{...part,bytes:Bytes.fromUint8Array(new Uint8Array(491521))}));
+ await assertSucceeds(setDoc(seen(r,'reader'),{revision:rev,updatedAt:meta.updatedAt}));
+ await assertFails(setDoc(seen(r,'admin'),{revision:rev,updatedAt:meta.updatedAt}));await assertFails(getDoc(seen(a,'reader')));
+ await assertSucceeds(getDocs(collection(a,'portMembers')));
+ await assertFails(getDocs(collection(r,'portMembers')));
+ await assertFails(deleteDoc(member(r,'reader')));
+ await assertFails(deleteDoc(member(a,'admin')));
+ await assertSucceeds(deleteDoc(member(a,'reader')));
+ await assertFails(getDoc(plan(r)));await assertFails(getDoc(top(r)));await assertFails(getDoc(chunk(r)));
+ console.log('Firebase emulator: anonymous/pending/reader write blocked; admin publish, reader and approved-member read passed.');
+}finally{await env.cleanup();}

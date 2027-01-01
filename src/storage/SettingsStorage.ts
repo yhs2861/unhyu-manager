@@ -17,6 +17,7 @@ const defaultSettings: AppSettings = {
   firstHalfAnnual: defaultAnnualVacationDays,
   secondHalfAnnual: defaultAnnualVacationDays,
   specialVacation: 1,
+  checkupVacation: 0,
   birthdayCalendarType: 'solar',
   birthdayMonth: 1,
   birthdayDay: 1,
@@ -75,6 +76,7 @@ function normalizeSettings(value: Partial<AppSettings>, readRecords = getRecords
     firstHalfAnnual: normalizeNumber(value.firstHalfAnnual, defaultSettings.firstHalfAnnual),
     secondHalfAnnual: normalizeNumber(value.secondHalfAnnual, defaultSettings.secondHalfAnnual),
     specialVacation: normalizeNumber(value.specialVacation, defaultSettings.specialVacation),
+    checkupVacation: value.checkupVacation === 1 ? 1 : 0,
     birthdayCalendarType: value.birthdayCalendarType === 'lunar' ? 'lunar' : 'solar',
     birthdayMonth: clamp(normalizeNumber(value.birthdayMonth, defaultSettings.birthdayMonth), 0, 12),
     birthdayDay: clamp(normalizeNumber(value.birthdayDay, defaultSettings.birthdayDay), 0, 31),
@@ -115,10 +117,11 @@ export function saveSettings(settings: AppSettings, backupRecords?: DailyRecord[
   return nextSettings;
 }
 
-export function resetSettings() {
+export function resetSettings(isSetupCompleted = false) {
   const previous = getSettings();
   return saveSettings(setSpecialVacationRemaining(setAnnualVacationBalances({
     ...defaultSettings,
+    isSetupCompleted,
     firstHalfAnnual: previous.firstHalfAnnual,
     secondHalfAnnual: previous.secondHalfAnnual,
     annualVacationByYear: previous.annualVacationByYear,

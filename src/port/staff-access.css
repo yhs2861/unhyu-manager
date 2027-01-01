@@ -1,0 +1,23 @@
+.staff-access form{display:grid;gap:8px;margin:12px 0}
+.staff-access form label{font-weight:700;color:#21455b;font-size:.88rem}
+.staff-access form input{box-sizing:border-box;width:100%;padding:13px 10px;min-height:48px;font-family:inherit;font-size:16px;letter-spacing:.035em;color:#193c51;border:1px solid #c0d9df;border-radius:11px;background:#f9fcfc}
+.staff-access>small{display:block;color:#536f7e;font-size:.8rem;line-height:1.5}
+.staff-access details{margin-top:14px;border-top:1px solid #dce7ea;padding-top:12px;color:#315f71;font-weight:700}
+.staff-access details button{margin-top:11px}
+.staff-access .staff-code-error{color:#a44048;font-weight:700}
+.staff-code-admin p{font-size:.86rem;line-height:1.55;color:#436374;overflow-wrap:anywhere}
+.staff-code-value{display:grid;gap:8px;padding:12px;margin:10px 0;background:#e8f5f0;border:1px solid #b4d9cf;border-radius:12px;color:#14675e}
+.staff-code-value code{display:block;text-align:center;font-size:clamp(12px,3.9vw,17px);font-weight:800;overflow-wrap:anywhere;user-select:all;color:#173c4a;background:#fff;padding:9px;border-radius:9px}
+.staff-code-value small{font-size:.76rem;color:#3f6a63}
+.staff-reissue-dialog{position:fixed;inset:0;margin:auto;width:min(380px,calc(100% - 36px));max-width:none;border:1px solid #d7e2e5;border-radius:20px;padding:22px;box-sizing:border-box;background:#fff;color:#193d50;box-shadow:0 14px 55px #132e4370}
+.staff-reissue-dialog::backdrop{background:#12304499;backdrop-filter:blur(2px)}
+.staff-reissue-symbol{display:grid;place-items:center;width:42px;height:42px;color:#905817;background:#fff1cf;border-radius:13px;font-weight:900;font-size:24px;margin-bottom:12px}
+.staff-reissue-dialog h2{margin:0 0 12px;font-size:1.16rem;line-height:1.4;word-break:keep-all}
+.staff-reissue-dialog p{color:#426274;line-height:1.6;word-break:keep-all;margin:0 0 20px}
+.staff-reissue-dialog p strong{color:#936014}
+.staff-reissue-buttons{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.staff-reissue-buttons button{font:inherit;font-weight:800;min-height:48px;border-radius:10px;margin:0!important;cursor:pointer}
+.staff-reissue-confirm{border:1px solid #087b78;background:#087b78;color:white}
+.staff-reissue-buttons button:focus-visible{outline:3px solid #a9dad4;outline-offset:2px}
+.staff-copy-toast{position:fixed;z-index:120000;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 82px));transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:13px 18px;max-width:calc(100% - 28px);box-sizing:border-box;white-space:nowrap;border-radius:14px;background:#164b47;color:#fff;font-size:clamp(12px,3.7vw,15px);font-weight:800;box-shadow:0 8px 28px #0b363b55;pointer-events:none}
+.staff-copy-toast b{font-size:17px;color:#a9f0d5}

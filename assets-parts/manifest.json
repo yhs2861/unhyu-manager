@@ -1,0 +1,21 @@
+[
+  {
+    "path": "public/ocr-neural/en-v6.onnx",
+    "parts": [
+      "assets-parts/en-v6.onnx.part00",
+      "assets-parts/en-v6.onnx.part01",
+      "assets-parts/en-v6.onnx.part02"
+    ],
+    "sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "size": 21234383
+  },
+  {
+    "path": "public/ocr-neural/ort-wasm-simd-threaded.wasm",
+    "parts": [
+      "assets-parts/ort-wasm-simd-threaded.wasm.part00",
+      "assets-parts/ort-wasm-simd-threaded.wasm.part01"
+    ],
+    "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+    "size": 14848852
+  }
+]

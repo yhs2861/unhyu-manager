@@ -12,6 +12,7 @@ const dayNightWorkSlots: DayNightWorkSlot[] = [
   'ilhyu',
   'special',
   'birthday',
+  'checkup',
 ];
 
 function normalizeDayNightWork(value: unknown): DayNightWorkDetails | undefined {

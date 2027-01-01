@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import ts from 'typescript';
+const js=ts.transpileModule(fs.readFileSync(new URL('../src/port/quantityEvidence.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020}}).outputText;
+const m=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const r=(s,v='v5')=>s.map((text,i)=>({text,confidence:.9,engine:v,variant:String(i)}));
+assert.deepEqual(m.resolveQuantityEvidence(r(['14200)/2632+8()','1420/2632+00)','14200)/2632+8()']),r(['1420/2632+','1420/2632+','1420/2632+'])),{discharge:1420,load:2632,extra:true,evidence:['D 1420','L 2632']});
+assert.deepEqual(m.resolveQuantityEvidence(r(['4270','427','4270']),r(['427(L)','427(L)'],'v4')),{discharge:0,load:427,extra:false,evidence:['L 427']});
+assert.equal(m.resolveQuantityEvidence(r(['TBA','TBA']),r(['1420/2632+','1420/2632+'])).load,null);
+assert.equal(m.resolveQuantityEvidence(r(['1500/2000','1500/2000']),r(['1420/2632+','1420/2632+'])).load,null);
+assert.equal(m.resolveQuantityEvidence(r(['1420/2632+']),r(['1420/2632+','1420/2632+'])).load,null);
+console.log('TOP 숫자별 상하단 교차 검증, 427(L)·1420(D)/2632+α(L), TBA·상충값 차단 통과');
+const split=m.reconcileTwoDay(r(['400(0)','400(0)','400(D)','400(D)','400(0)','400(D)']),r(['270(0)/1260(L)','270(0)/1260(L)','270(D)/1260(L)']),770,'D');
+assert.equal(split?.a,400);assert.equal(split?.b,370);
+assert.equal(m.reconcileTwoDay(r(['999','999']),r(['998','998']),770,'D'),null);
+const paired=m.corroborateDay(r(['25(0)/(57%)','25(0)/(57%)','25(0)/2570)','25(0)/157(L)','25(0)/157(L)']),{discharge:25,load:157,extra:false},true);
+assert.equal(paired.discharge,25);assert.equal(paired.load,157);
+assert.equal(m.ancillaryCount(r(['HDS(H&H) 58','HDS(H&H)58']), 'H&H'),58);
+assert.equal(m.ancillaryCount(r(['545(D)/207(L)/250(R)','545(D)/207(L)/250(R)']), 'R'),250);
+assert.equal(m.resolveQuantityEvidence([...r(['545(D)/207(L)/250(R)','545(D)/207(L)/250(R)']),...r(['545(D)/207(L)/250(R)'],'v4')],r(['545/206','545/206'])).load,207);

@@ -3046,3 +3046,86 @@ h3 {
 .app-error p {
   margin: 0;
 }
+
+/* Harbor dashboard: one leave card, compact port cards and attendance actions. */
+.harbor-home.app-shell {
+  --marine-navy:#102943; --marine-blue:#105b96; --marine-muted:#516b81;
+  min-height:100dvh; display:flex; flex-direction:column; align-items:stretch;
+  gap:9px; padding:calc(9px + env(safe-area-inset-top)) 14px calc(75px + env(safe-area-inset-bottom));
+  color:var(--marine-navy); background:linear-gradient(180deg,#eaf3fa 0,#f7fafc 32%,#f4f8fb 100%);
+}
+.harbor-header{display:flex;position:relative;align-items:center;min-height:80px;isolation:isolate;overflow:hidden}
+.harbor-heading{z-index:1;padding:4px 0;min-width:0}
+.harbor-heading p{font-size:11px;letter-spacing:.15em;font-weight:800;color:#477b9c;margin:0 0 5px}
+.harbor-heading h1{font-size:1.7rem;letter-spacing:-.045em;line-height:1.05;margin:0;color:#102943}
+.harbor-heading time{font-size:.9rem;font-weight:650;color:#49637a;display:block;margin-top:7px}
+.harbor-scene{position:absolute;right:-7px;bottom:0;width:48%;height:auto;max-height:86px;z-index:0}
+.harbor-balance,.harbor-surface,.harbor-home .port-home-card{background:#fff;border:1px solid #cddde9;border-radius:16px;box-shadow:0 3px 10px #214c7110;color:#102943}
+.harbor-balance{position:relative;overflow:hidden;padding:13px 14px 25px;flex-shrink:0}
+.balance-primary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:10px;position:relative;z-index:1}
+.balance-main,.balance-leaves{border:0;background:none;text-align:left;color:inherit;padding:0;min-width:0}
+.balance-main{display:grid;gap:5px;align-content:center}
+.balance-main>span:first-child{font-size:1rem;font-weight:800;color:#173b59}
+.balance-main strong{font-size:clamp(2.15rem,9vw,3rem);font-weight:900;line-height:1;letter-spacing:-.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.balance-main strong small{font-size:.52em;margin-left:3px;letter-spacing:0}
+.balance-main .carry-over{font-size:.73rem;color:#526d83;margin-top:3px;white-space:nowrap}
+.balance-leaves{display:grid;gap:5px;padding-left:10px;border-left:1px solid #d9e5ed}
+.balance-leaves>span{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:5px 8px;border-radius:8px;background:#eaf2f9;min-height:28px;font-weight:700;font-size:.85rem}
+.balance-leaves>span>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.balance-leaves small{font-size:.62rem;color:#5f768a}
+.balance-leaves b{font-weight:850;white-space:nowrap;font-size:.97rem}
+.balance-leaves .birthday-value{font-size:.8rem}
+.balance-waves{position:absolute;bottom:0;left:0;width:100%;height:26px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.harbor-home .port-home{gap:8px;margin:0}
+.port-home-heading{display:flex;justify-content:space-between;align-items:center;padding:1px 2px}
+.port-home-heading b{font-size:.89rem;color:#3c5c75}
+.port-home-heading small{font-size:.72rem;color:#79591a;background:#fff4d8;padding:3px 7px;border-radius:6px}
+.harbor-home .port-home-card{min-height:73px;gap:12px;padding:10px 12px}
+.harbor-home .port-home-card>div{display:grid;gap:5px}
+.harbor-home .port-home-card b{font-size:1rem;line-height:1.2;letter-spacing:-.025em;color:#14334d}
+.harbor-home .port-icon{width:48px;height:48px;border-radius:12px;background:#e5f1fa;color:#176a9b}
+.port-icon svg{width:32px;height:32px}
+.harbor-home .port-icon.weather{background:#f0f6fb}
+.port-home-data{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;row-gap:2px;font-size:.83rem;color:#48647a}
+.port-home-data strong{font-size:1.36rem;line-height:1;color:#0c4b7e;letter-spacing:-.04em;white-space:nowrap}
+.port-home-data strong small{font-size:.85rem;color:inherit;margin-left:2px}
+.port-home-data>span{border-left:1px solid #d7e3eb;padding-left:10px;white-space:nowrap}
+.port-card-chevron{width:18px;height:18px;color:#4c7899;flex-shrink:0}
+.port-card-chevron svg{width:18px;height:18px}
+.harbor-today{display:flex;align-items:center;text-align:left;gap:9px;padding:9px 11px;min-height:52px}
+.harbor-small-icon{display:grid;place-items:center;background:#e6f2fa;color:#176499;border-radius:10px;width:34px;height:34px;flex-shrink:0}
+.harbor-small-icon svg{width:20px;height:20px}
+.harbor-today-label{display:grid;gap:2px;flex:1;min-width:0}
+.harbor-today-label b{font-size:.88rem}.harbor-today-label small{font-size:.75rem;color:#536e83;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.harbor-action{background:#105b96;border-radius:9px;color:#fff;padding:8px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.record-complete .harbor-action{background:#e8f4ee;color:#26684d}
+.record-complete .harbor-small-icon{color:#26684d;background:#e8f4ee}
+.harbor-month{display:grid;gap:8px;text-align:left;padding:10px 12px}
+.harbor-month-title{display:flex;gap:7px;align-items:center}
+.harbor-month-title b{font-size:.9rem}.harbor-month-title small{font-size:.72rem;color:#59768a;margin-left:auto}
+.harbor-month-title svg{width:14px;height:14px;color:#537a96}
+.harbor-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;text-align:center}
+.harbor-metrics div{padding:0 2px;border-left:1px solid #e1e9ef}.harbor-metrics div:first-child{border:0}
+.harbor-metrics dt{font-size:.75rem;color:#506d83;margin:0 0 4px;white-space:nowrap}
+.harbor-metrics dd{margin:0;font-size:1rem;font-weight:850;white-space:nowrap}
+.harbor-metrics .positive dd{color:#147c66}.harbor-metrics .negative dd{color:#b83b45}
+.harbor-home button:focus-visible,.bottom-nav-item:focus-visible{outline:3px solid #78b8e4;outline-offset:2px}
+.bottom-navigation{border-radius:0;border-top:1px solid #cddde9;box-shadow:0 -4px 18px #1231500d}
+.bottom-nav-item{color:#4b6075;min-height:59px;font-size:.73rem}
+.bottom-nav-item span{border-radius:10px;width:30px;height:29px}
+.bottom-nav-item svg{width:23px;height:23px}
+.bottom-nav-item.active{color:#095c9b}.bottom-nav-item.active span{background:#e0effa}
+.bottom-nav-item.active svg{stroke-width:2.2}
+.port-page{background:linear-gradient(180deg,#edf5fa,#f8fafc 220px);color:#102943}
+.port-heading{position:relative;justify-content:center;min-height:44px}
+.port-heading button{position:absolute;left:0;display:grid;place-items:center;width:44px;height:44px;padding:8px;background:transparent}
+.port-heading button svg{width:25px;height:25px}.port-heading h1{font-size:1.4rem;letter-spacing:-.04em}
+.port-card{border-color:#cddde9;border-radius:16px}
+.port-card h2{color:#153b59}
+.port-page .port-icon{background:#e5f1fa}
+.forecast-icon{display:block;width:55px;flex-shrink:0;color:#0c5890}
+.forecast-icon svg{width:100%;height:auto}
+.hour-strip div>span svg{width:27px;height:27px}
+@media(max-width:360px){.harbor-home.app-shell{padding-left:10px;padding-right:10px;gap:7px}.harbor-header{min-height:74px}.harbor-balance{padding:10px 10px 22px}.balance-primary{gap:6px}.balance-leaves{padding-left:7px}.balance-leaves>span{padding:4px 5px}.balance-leaves small{display:none}.harbor-home .port-home-card{padding:8px 9px;min-height:66px;gap:9px}.harbor-home .port-icon{width:42px;height:42px}.port-home-data{gap:6px}.port-home-data>span{padding-left:6px}.harbor-metrics dt{font-size:.69rem}.harbor-heading h1{font-size:1.55rem}}
+@media(min-width:720px){.harbor-home.app-shell{padding-top:22px}}

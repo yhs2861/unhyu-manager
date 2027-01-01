@@ -34,5 +34,9 @@ export function applyRecordToSettings(
     nextSettings = setSpecialVacationRemaining(nextSettings, getSpecialVacationRemaining(nextSettings, record.date) - usages.special * direction, record.date);
   }
 
+  if (usages.checkup > 0) {
+    nextSettings.checkupVacation = Math.min(1, Math.max(0, (nextSettings.checkupVacation ?? 0) - usages.checkup * direction));
+  }
+
   return nextSettings;
 }

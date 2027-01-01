@@ -34,8 +34,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      - name: Test existing records and features
+        run: npm test
+
+      - name: Build and require live port configuration
+        env:
+          PORT_REQUIRE_LIVE_CONFIG: '1'
+          VITE_PORT_FIREBASE_API_KEY: ${{ vars.PORT_FIREBASE_API_KEY }}
+          VITE_PORT_FIREBASE_AUTH_DOMAIN: ${{ vars.PORT_FIREBASE_AUTH_DOMAIN }}
+          VITE_PORT_FIREBASE_PROJECT_ID: ${{ vars.PORT_FIREBASE_PROJECT_ID }}
+          VITE_PORT_FIREBASE_APP_ID: ${{ vars.PORT_FIREBASE_APP_ID }}
+          VITE_PORT_WEATHER_URL: https://raw.githubusercontent.com/yhs2861/unhyu-manager/port-weather-data/weather.json
+          VITE_PORT_PILOT_URL: https://raw.githubusercontent.com/yhs2861/unhyu-manager/port-pilot-data/pilot.json
         run: npm run build
+
+      - name: Check release entry and offline assets
+        run: node scripts/test-release-build.mjs
+
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

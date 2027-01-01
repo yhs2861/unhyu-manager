@@ -69,3 +69,20 @@ export function getMonthClosingUnhyu(
 
   return normalizeUnhyu(getBaseUnhyu(settings, records) + recordNetUnhyu);
 }
+
+/** Rebase the balance to the amount the employee sees today, without changing
+ * any records (including future entries) or the other leave balances. */
+export function setUnhyuBalanceAtDate(
+  settings: AppSettings,
+  records: DailyRecord[],
+  date: string,
+  total: number,
+  source: 'opening' | 'adjustment',
+): AppSettings {
+  if (!Number.isFinite(total)) throw new Error('Invalid unhyu balance');
+  const delta = normalizeUnhyu(total - getUnhyuBalanceAtDate(settings, records, date));
+  if (delta === 0) return settings;
+  return source === 'opening'
+    ? { ...settings, carryOverUnhyu: normalizeUnhyu(settings.carryOverUnhyu + delta) }
+    : { ...settings, currentUnhyu: normalizeUnhyu(settings.currentUnhyu + delta) };
+}

@@ -30,14 +30,14 @@ const validDate = (value: unknown): value is string => {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 
-const vacationTypes = ['unhyu', 'ilhyu', 'special', 'birthday'];
+const vacationTypes = ['unhyu', 'ilhyu', 'special', 'birthday', 'checkup'];
 const dayNightSlots = ['product', 'absence', ...vacationTypes];
 
 function validSettings(value: unknown) {
   return object(value) && bool(value.isSetupCompleted) && numbers(value, [
     'carryOverUnhyu', 'currentUnhyu', 'firstHalfAnnual', 'secondHalfAnnual',
     'specialVacation', 'birthdayMonth', 'birthdayDay',
-  ]) && optional(value.birthdayCalendarType, (s) => oneOf(s, ['solar', 'lunar']))
+  ]) && optional(value.checkupVacation, (n) => n === 0 || n === 1) && optional(value.birthdayCalendarType, (s) => oneOf(s, ['solar', 'lunar']))
     && optional(value.birthdayLeapMonth, bool)
     && optional(value.specialVacationByYear, (byYear) => object(byYear)
       && Object.entries(byYear).every(([year, balance]) => /^\d{4}$/.test(year) && year >= '2027' && finite(balance)))
@@ -55,7 +55,7 @@ function validRecord(value: unknown): value is DailyRecord {
     bool(value.absence) && optional(value.absenceUnits, nonnegative) &&
     oneOf(value.vacationType, ['none', ...vacationTypes]) &&
     optional(value.vacationUsages, (usages) => object(usages) &&
-      vacationTypes.every((key) => optional(usages[key], nonnegative))) &&
+      vacationTypes.every((key) => optional(usages[key], nonnegative)) && optional(usages.checkup, (n) => n === 0 || n === 1)) &&
     optional(value.dayNightWork, (work) => object(work) &&
       oneOf(work.day, dayNightSlots) && oneOf(work.night, dayNightSlots)) &&
     text(value.memo) && text(value.createdAt) && text(value.updatedAt);

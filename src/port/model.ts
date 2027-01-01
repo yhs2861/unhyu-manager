@@ -1,0 +1,52 @@
+export type CargoCount = number | null;
+export type Ship = {
+ id:string; name:string; berth:number; pilot:string; berthTime:string; departure:string;
+ arrived:boolean; priorDay?:boolean; previousDayPlanned?:boolean; sourceHint?:string; discharge:CargoCount; load:CargoCount; extra:boolean;
+ topRemarks?:{text:string;uncertain:boolean}[];topCellImage?:string;
+ arrivalOnly?:boolean;rCount?:CargoCount; etaDate?:string;etaTime?:string;etbDate?:string;etbTime?:string;etdDate?:string;etdTime?:string;lastPortDate?:string;lastPortTime?:string;voyageDischarge?:CargoCount;voyageLoad?:CargoCount;voyageExtra?:boolean;voyageTba?:boolean;
+ machine:CargoCount; commercial:CargoCount; unclassified:CargoCount; equipmentScope:'day'|'voyage'|'unknown'; imo:string;
+};
+export type Plan = {date:string; updatedAt:string; sourceDate:string; ships:Ship[]};
+export const count = (v:string):CargoCount => v.trim()==='' ? null : Number(v.replace(/,/g,''));
+export const display = (v:CargoCount) => v===null?'미정':v.toLocaleString('ko-KR');
+export const late = (s:Ship) => !s.arrivalOnly && !s.priorDay && !s.previousDayPlanned && /^\d\d:\d\d$/.test(s.berthTime) && s.berthTime > '21:30';
+export function summarize(ships:Ship[]) {
+ const arrivals=ships.filter(s=>s.arrivalOnly),work=ships.filter(s=>!s.arrivalOnly);
+ const eligible=work.filter(s=>!late(s) && (s.priorDay || s.previousDayPlanned || s.berthTime!=='')), excluded=work.filter(late),
+ unknown=work.filter(s=>!late(s)&&!s.priorDay&&!s.previousDayPlanned&&!s.berthTime);
+ const d=eligible.reduce((n,s)=>n+(s.discharge??0),0), l=eligible.reduce((n,s)=>n+(s.load??0),0);
+ const partial=unknown.length>0||eligible.some(s=>s.discharge===null||s.load===null||s.extra);
+ const totalUnknown=partial&&!eligible.some(s=>s.discharge!==null||s.load!==null);
+ return {eligible,excluded,unknown,arrivals,d,l,total:d+l,partial,totalUnknown};
+}
+export function blankShip():Ship {return {id:crypto.randomUUID(),name:'',berth:5,pilot:'',berthTime:'',departure:'',arrived:false,priorDay:false,discharge:null,load:null,extra:false,machine:null,commercial:null,unclassified:null,equipmentScope:'unknown',imo:''};}
+function validCalendarDay(d:unknown):d is string{
+ if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z')))return false;
+ return new Date(Date.parse(d+'T00:00:00Z')).toISOString().slice(0,10)===d;
+}
+export function validate(p:Plan):string|null {
+ if(!p||!validCalendarDay(p.date)||!validCalendarDay(p.sourceDate)||typeof p.updatedAt!=='string'||!Number.isFinite(Date.parse(p.updatedAt)))return '날짜를 확인하세요.';
+ if(!Array.isArray(p.ships)||p.ships.length>30)return '선박은 최대 30척입니다.';
+ const ids=new Set(),keys=new Set();
+ for(const s of p.ships){
+  if(!s||typeof s.id!=='string'||!s.id||typeof s.name!=='string'||!s.name.trim()||s.name.length>80||!Number.isInteger(s.berth)||(s.berth<4&&!(s.arrivalOnly&&s.berth===0))||s.berth>7)return '선박명과 선석을 확인하세요.';
+  if(ids.has(s.id)||keys.has(s.name.trim().toUpperCase()))return '동일 선박이 중복 입력되었습니다.';
+  ids.add(s.id);keys.add(s.name.trim().toUpperCase());
+  for(const v of [s.discharge,s.load,s.machine,s.commercial,s.unclassified,s.voyageDischarge??null,s.voyageLoad??null,s.rCount??null])if(v!==null&&(!Number.isSafeInteger(v)||v<0||v>100000))return '물량은 0 이상의 정수 또는 미정으로 입력하세요.';
+  for(const t of [s.pilot,s.berthTime,s.departure,s.etaTime,s.etbTime,s.etdTime,s.lastPortTime])if(t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return '시간은 HH:MM 형식으로 입력하세요.';
+  for(const d of [s.etaDate,s.etbDate,s.etdDate,s.lastPortDate])if(d&&!validCalendarDay(d))return '입출항 예정일을 확인하세요.';
+  if(s.priorDay&&!s.arrived)return '이전 날짜 접안은 접안 중으로 표시하세요.';
+  if(s.imo&&!/^\d{7}$/.test(s.imo))return 'IMO 번호는 7자리 숫자입니다.';
+  if(s.topRemarks&&(!Array.isArray(s.topRemarks)||s.topRemarks.length>8||s.topRemarks.some(r=>!r||typeof r.text!=='string'||r.text.length>160||typeof r.uncertain!=='boolean')))return '상단 비고 형식을 확인하세요.';
+  if(s.topCellImage&&(typeof s.topCellImage!=='string'||s.topCellImage.length>22000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.topCellImage)))return '상단 원문 이미지 형식을 확인하세요.';
+ }
+ return null;
+}
+export function dateKst(offset=0) {const now=new Date(Date.now()+9*3600000+offset*86400000);return now.toISOString().slice(0,10);}
+export function demoPlan(date:string):Plan{
+ return {date,sourceDate:date,updatedAt:new Date().toISOString(),ships:[
+ {...blankShip(),id:'demo-1',name:'DEMO SUNRISE',berth:6,pilot:'11:30',berthTime:'13:00',discharge:1200,load:960,machine:3,commercial:2,equipmentScope:'day'},
+ {...blankShip(),id:'demo-2',name:'DEMO EAGLE',berth:4,arrived:true,priorDay:true,discharge:280,load:400,machine:null,commercial:null,unclassified:8,equipmentScope:'voyage'},
+ {...blankShip(),id:'demo-3',name:'DEMO GLAUCOS',berth:7,pilot:'20:30',berthTime:'22:30',discharge:800,load:900,machine:2,equipmentScope:'voyage'}
+ ]};
+}

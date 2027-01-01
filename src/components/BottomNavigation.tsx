@@ -1,12 +1,13 @@
 import { NavLink } from 'react-router-dom';
+import { MarineIcon } from './MarineIcons';
 
 const navigationItems = [
-  { path: '/', label: '홈', icon: '🏠', end: true },
-  { path: '/input', label: '입력', icon: '➕' },
-  { path: '/calendar', label: '달력', icon: '📅' },
-  { path: '/statistics', label: '통계', icon: '📊' },
-  { path: '/settings', label: '설정', icon: '⚙' },
-];
+  { path: '/', label: '홈', icon: 'home', end: true },
+  { path: '/input', label: '입력', icon: 'input' },
+  { path: '/calendar', label: '달력', icon: 'calendar' },
+  { path: '/statistics', label: '통계', icon: 'statistics' },
+  { path: '/settings', label: '설정', icon: 'settings' },
+] as const;
 
 function BottomNavigation() {
   return (
@@ -14,11 +15,11 @@ function BottomNavigation() {
       {navigationItems.map((item) => (
         <NavLink
           className={({ isActive }) => (isActive ? 'bottom-nav-item active' : 'bottom-nav-item')}
-          end={item.end}
+          end={item.path === '/'}
           key={item.path}
           to={item.path}
         >
-          <span aria-hidden="true">{item.icon}</span>
+          <span aria-hidden="true"><MarineIcon name={item.icon}/></span>
           <strong>{item.label}</strong>
         </NavLink>
       ))}

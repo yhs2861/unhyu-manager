@@ -1,3 +1,5 @@
+import { MarineGlyph } from '../../components/MarineIcons';
+import HarborHeader from '../../components/HarborHeader';
 import { useState } from 'react';
 import MonthNavigator from '../../components/MonthNavigator';
 import { getRecords } from '../../storage/LocalStorage';
@@ -88,6 +90,8 @@ function getRecordChangeLabel(record: DailyRecord) {
     labels.push(`생휴${formatUsageCount(usages.birthday)}`);
   }
 
+  if (usages.checkup > 0) labels.push(`검진${formatUsageCount(usages.checkup)}`);
+
   const absenceUnits = getRecordAbsenceUnits(record);
   if (absenceUnits > 0) labels.push(`결근${formatUsageCount(absenceUnits)}`);
 
@@ -135,7 +139,7 @@ function StatisticsPage() {
   const totalUnhyu = getMonthClosingUnhyu(settings, records, selectedMonth);
   const getVacationUseCount = (
     record: DailyRecord,
-    type: 'unhyu' | 'ilhyu' | 'special' | 'birthday',
+    type: 'unhyu' | 'ilhyu' | 'special' | 'birthday' | 'checkup',
   ) => {
     if (record.dayNightWork) return getRecordVacationUsages(record)[type];
     if (type === 'unhyu') return hasCountableUnhyuUsage(record) ? 1 : 0;
@@ -158,6 +162,10 @@ function StatisticsPage() {
     0,
   );
 
+  const checkupUseCount = monthlyRecords.reduce(
+    (total, record) => total + getVacationUseCount(record, 'checkup'), 0,
+  );
+
   const moveMonth = (monthOffset: number) => {
     const nextMonth = new Date(selectedYear, selectedMonthNumber - 1 + monthOffset, 1);
     setSelectedMonth(formatMonth(nextMonth.getFullYear(), nextMonth.getMonth() + 1));
@@ -173,6 +181,7 @@ function StatisticsPage() {
 
   return (
     <main className="app-shell statistics-page statistics-v2-page">
+      <HarborHeader title="월별 통계" subtitle="근무 실적 및 운휴 변화" />
       <MonthNavigator
         helperText={`${monthlyRecords.length}개 기록 기준`}
         isPickerOpen={isMonthPickerOpen}
@@ -190,9 +199,7 @@ function StatisticsPage() {
 
       <section className="statistics-card" aria-label="이번 달 요약">
         <div className="statistics-card-heading statistics-summary-heading">
-          <span className="section-icon-badge month" aria-hidden="true">
-            📆
-          </span>
+          <span className="section-icon-badge month" aria-hidden="true"><MarineGlyph symbol="📆"/></span>
           <div>
             <span>이번 달 요약</span>
             <strong className={getToneClassName(netUnhyu)}>
@@ -225,9 +232,7 @@ function StatisticsPage() {
 
       <section className="statistics-card" aria-label="운휴 변화">
         <div className="statistics-card-heading">
-          <span className="section-icon-badge balance" aria-hidden="true">
-            🌿
-          </span>
+          <span className="section-icon-badge balance" aria-hidden="true"><MarineGlyph symbol="🌿"/></span>
           <div>
             <span>운휴 변화</span>
             <strong className={getToneClassName(netUnhyu)}>
@@ -257,13 +262,11 @@ function StatisticsPage() {
 
       <section className="statistics-card" aria-label="휴가 사용">
         <div className="statistics-card-heading">
-          <span className="section-icon-badge vacation" aria-hidden="true">
-            🏖️
-          </span>
+          <span className="section-icon-badge vacation" aria-hidden="true"><MarineGlyph symbol="🏖️"/></span>
           <div>
             <span>휴가 사용</span>
             <strong>
-              {formatNumber(unhyuUseCount + annualUseCount + specialUseCount + birthdayUseCount)}회
+              {formatNumber(unhyuUseCount + annualUseCount + specialUseCount + birthdayUseCount + checkupUseCount)}회
             </strong>
           </div>
         </div>
@@ -281,6 +284,10 @@ function StatisticsPage() {
             <dd>{formatNumber(specialUseCount)}회</dd>
           </div>
           <div>
+            <dt>검진 사용</dt>
+            <dd>{formatNumber(checkupUseCount)}회</dd>
+          </div>
+          <div>
             <dt>생휴 사용</dt>
             <dd>{formatNumber(birthdayUseCount)}회</dd>
           </div>
@@ -293,9 +300,7 @@ function StatisticsPage() {
 
       <section className="statistics-card" aria-label="최근 기록">
         <div className="statistics-card-heading">
-          <span className="section-icon-badge records" aria-hidden="true">
-            🧾
-          </span>
+          <span className="section-icon-badge records" aria-hidden="true"><MarineGlyph symbol="🧾"/></span>
           <div>
             <span>최근 기록</span>
             <strong>{monthlyRecords.length}건</strong>
