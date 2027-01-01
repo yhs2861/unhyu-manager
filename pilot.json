@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2027-01-01T17:40:33.560809+09:00",
+  "updatedAt": "2027-01-02T02:40:34.590147+09:00",
   "source": "여수항도선사회 도선예보",
   "checkedDates": [
-    "2026-12-30",
     "2026-12-31",
     "2027-01-01",
     "2027-01-02",
@@ -10,24 +9,11 @@
     "2027-01-04",
     "2027-01-05",
     "2027-01-06",
-    "2027-01-07"
+    "2027-01-07",
+    "2027-01-08"
   ],
   "unavailableDates": [],
   "rows": [
-    {
-      "date": "2026-12-30",
-      "name": "RCC EUROPE",
-      "berth": 6,
-      "direction": "out",
-      "pob": "15:00"
-    },
-    {
-      "date": "2026-12-30",
-      "name": "VIOLET RAY",
-      "berth": 5,
-      "direction": "in",
-      "pob": "02:30"
-    },
     {
       "date": "2026-12-31",
       "name": "GLOVIS SUNRISE",
@@ -50,18 +36,18 @@
       "pob": "20:30"
     },
     {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "name": "GRAND EAGLE",
-      "berth": 4,
+      "berth": 5,
       "direction": "in",
-      "pob": "22:00"
+      "pob": "07:00"
     },
     {
       "date": "2027-01-02",
-      "name": "GLOVIS SPLENDOR",
-      "berth": 5,
+      "name": "GLOVIS SUN",
+      "berth": 4,
       "direction": "in",
-      "pob": "15:00"
+      "pob": "13:30"
     },
     {
       "date": "2027-01-02",
@@ -71,45 +57,45 @@
       "pob": "22:00"
     },
     {
-      "date": "2027-01-02",
-      "name": "GLOVIS SPLENDOR",
-      "berth": 5,
+      "date": "2027-01-03",
+      "name": "GLOVIS SUNRISE",
+      "berth": 6,
       "direction": "out",
-      "pob": "22:00"
+      "pob": "11:00"
+    },
+    {
+      "date": "2027-01-03",
+      "name": "GLOVIS SUN",
+      "berth": 4,
+      "direction": "out",
+      "pob": "18:00"
     },
     {
       "date": "2027-01-03",
       "name": "GRAND EAGLE",
-      "berth": 4,
+      "berth": 5,
       "direction": "out",
-      "pob": "19:00"
+      "pob": "18:00"
     },
     {
-      "date": "2027-01-04",
-      "name": "GLOVIS SUNRISE",
-      "berth": 6,
+      "date": "2027-01-03",
+      "name": "GLOVIS SPLENDOR",
+      "berth": 5,
       "direction": "out",
-      "pob": "15:00"
+      "pob": null
+    },
+    {
+      "date": "2027-01-03",
+      "name": "GLOVIS SPLENDOR",
+      "berth": 5,
+      "direction": "in",
+      "pob": null
     },
     {
       "date": "2027-01-04",
       "name": "GLOVIS CENTURY",
       "berth": 6,
       "direction": "in",
-      "pob": null
-    },
-    {
-      "date": "2027-01-04",
-      "name": "GLOVIS SUN",
-      "berth": 5,
-      "direction": "in",
-      "pob": null
-    },
-    {
-      "date": "2027-01-04",
-      "name": "GLOVIS SUN",
-      "berth": 5,
-      "direction": "out",
       "pob": null
     },
     {
