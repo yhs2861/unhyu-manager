@@ -1,15 +1,15 @@
 [
   {
     "date": "2027-01-02",
-    "updatedAt": "2027-01-02T17:00:00+09:00",
-    "validAt": "2027-01-02T17:00:00+09:00",
+    "updatedAt": "2027-01-02T18:00:00+09:00",
+    "validAt": "2027-01-02T18:00:00+09:00",
     "kind": "observation",
     "station": "광양 자동차부두 인근 기상청 5km 격자",
     "source": "기상청 단기예보 조회서비스",
-    "temp": 0.0,
-    "feels": -4.0,
-    "wind": 3.6,
-    "direction": "북서",
+    "temp": -0.7,
+    "feels": -4.9,
+    "wind": 3.7,
+    "direction": "서북서",
     "gust": null,
     "condition": "미제공",
     "hours": [
@@ -86,16 +86,16 @@
   {
     "date": "2027-01-02",
     "updatedAt": "2027-01-02T17:00:00+09:00",
-    "validAt": "2027-01-02T18:00:00+09:00",
+    "validAt": "2027-01-02T19:00:00+09:00",
     "kind": "forecast",
     "station": "광양 자동차부두 인근 기상청 5km 격자",
     "source": "기상청 단기예보 조회서비스",
-    "temp": 1.0,
-    "feels": -3.8,
-    "wind": 5.3,
+    "temp": -1.0,
+    "feels": -5.8,
+    "wind": 4.4,
     "direction": "서북서",
     "gust": null,
-    "condition": "구름많음",
+    "condition": "맑음",
     "hours": [
       {
         "time": "18시",
