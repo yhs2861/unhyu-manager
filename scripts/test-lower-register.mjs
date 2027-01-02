@@ -18,3 +18,17 @@ const arrival=m.draftArrival(roster[0],{...model.blankShip(),id:'arrival'});asse
 const work={...model.blankShip(),id:'work',name:'WORK TEST',berth:4,berthTime:'11:00',discharge:10,load:20};
 const sum=model.summarize([arrival,work]);assert.equal(sum.total,30);assert.equal(sum.arrivals.length,1);assert.equal(sum.eligible.length,1);assert.equal(model.validate({date:'2031-01-04',sourceDate:'2030-12-31',updatedAt:'2030-12-31T12:00:00Z',ships:[arrival,work]}),null);
 console.log('하단 ETA 날짜/시간 충돌·월경계, 항차 전체 수량과 일일 합계 분리, 선석 미정 검증 통과');
+
+assert.deepEqual(l.parseTimeEvidence(readings('2/22:00(07)','2/22:00(07)'),true),{day:2,time:'22:00',berth:7});
+
+// A clipped 1440px screenshot must scale the original 708px column offsets.
+const {lowerGrid}=await import(url(tr('lowerGrid')));
+const width=1440,height=1400,px=new Uint8ClampedArray(width*height*4).fill(255);
+const hline=(y)=>{for(let x=0;x<width;x++){const i=(y*width+x)*4;px[i]=px[i+1]=px[i+2]=100;}};
+const vline=(x)=>{for(let y=700;y<height;y++){const i=(y*width+x)*4;px[i]=px[i+1]=px[i+2]=100;}};
+const upper={box:{x:0,y:426,w:1439,h:268},sourceWidth:width,columns:7,cells:[]};
+for(const x of [43,132,236,307,374,474,549])vline(x);
+for(const y of [792,880,980,1020,1072,1122,1171,1201,1227,1257,1368])hline(y);
+const boxes=lowerGrid({data:px,width,height},upper);
+assert.ok(boxes.length>5);assert.ok(boxes[0].name.x>=39&&boxes[0].name.x<=46);assert.ok(boxes[0].name.w>=80&&boxes[0].name.w<=93);assert.ok(boxes[0].eta.x>=301&&boxes[0].eta.x<=312);assert.ok(boxes[0].etb.x>=369&&boxes[0].etb.x<=380);
+console.log('High-resolution clipped TOP name/ETA/ETB column geometry regression passed');

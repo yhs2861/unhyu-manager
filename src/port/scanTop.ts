@@ -1,6 +1,6 @@
 import type {TopGrid,Box} from './topGrid';
 import type {LowerRaw} from './topMatch';
-import {matchName,nameDictionary,selectName,editDistance,normalizeName,partialUpperName,partialOfKnown} from './nameEvidence';
+import {matchName,nameDictionary,selectName,editDistance,normalizeName,partialUpperName,partialOfKnown,readVoyage,voyageName,voyageNumber,selectUpperSuffix} from './nameEvidence';
 import {lowerGrid} from './lowerGrid';
 import {singleQuantityDictionary,singleDirection,resolveQuantityEvidence,ancillaryCount} from './quantityEvidence';
 import {parseVoyage,parseTimeEvidence} from './lowerEvidence';
@@ -57,27 +57,29 @@ export async function readField(im:RGB,b:Box,kind:'name'|'cargo'|'eta'|'etb'|'et
 export async function scanTopTables(im:RGB,grid:TopGrid,progress:(n:number)=>void,prior:LowerRaw[]=[]){
  // Scan the seven-day upper work table first. Lower register is only a
  // bounded corroboration for ships already identified in the upper grid:
- // no lower-only arrivals, ETA roster, last-port departure, or equipment OCR.
+ // no lower-only arrivals, last-port departure, or equipment OCR.
+ // ETA is read only for matched upper vessels so TOP and pilot POB can be compared.
  const occupied=grid.cells.filter(c=>c.occupied);
  let done=0;await scanUpperTables(im,grid,prior,()=>progress(Math.round(++done/Math.max(1,occupied.length)*65)));
  const hints=new Map(grid.cells.filter(c=>c.occupied&&(!c.name||partialOfKnown(c.name))).map(c=>[c,partialUpperName(c.nameReadings??[])]));
  const names=new Set(grid.cells.filter(c=>c.occupied).map(c=>normalizeName(hints.get(c)||(!partialOfKnown(c.name)?c.name:'')||'')).filter(Boolean));
- const rows=lowerGrid(im,grid).slice(0,20),lower:LowerRaw[]=[],found=new Set<string>(),clipped=grid.box.x<im.width*.025;
- const dict=nameDictionary([],clipped);
- for(let i=0;i<rows.length&&found.size<names.size;i++){
+ const rows=lowerGrid(im,grid).slice(0,20),lower:LowerRaw[]=[],clipped=grid.box.x<im.width*.025;
+ const upperNames=grid.cells.filter(c=>c.occupied).map(c=>hints.get(c)||(!partialOfKnown(c.name)?c.name:'')).filter(Boolean);
+ const dict=nameDictionary(upperNames,clipped);
+ for(let i=0;i<rows.length&&names.size>0;i++){
   const row=rows[i];
   const nameReadings=await readField(im,row.name,'name',dict);
-  const best=selectName(nameReadings,[],clipped);
+  const confirmed=selectName(nameReadings,upperNames,clipped);
+  const suffixOnly=!confirmed&&clipped;const best=confirmed||(suffixOnly?selectUpperSuffix(nameReadings,upperNames):'');
   if(best&&names.has(normalizeName(best))){
-   found.add(normalizeName(best));
    for(const [cell,hint] of hints)if((!cell.name||partialOfKnown(cell.name))&&normalizeName(hint)===normalizeName(best)){cell.name=best;cell.text=best+'\n'+cell.text;}
    const related=grid.cells.filter(c=>c.occupied&&normalizeName(c.name)===normalizeName(best));
    // The daily number is authoritative. Only read voyage cargo when the
    // upper quantities need a cross-check or span multiple days.
    const needCargo=related.some(c=>!c.quantityUnknown&&(()=>{const q=resolveQuantityEvidence(c.quantityReadings??[],[]);return q.discharge===null||q.load===null;})())||related.filter(c=>!c.quantityUnknown&&c.quantityReadings?.length).length>1;
-   const etbReadings=await readField(im,row.etb,'etb'),etdReadings=await readField(im,row.etd,'etd');
-   const quantityReadings=needCargo?await readField(im,row.cargo,'cargo'):[];
-   lower.push({name:best,eta:'',etb:'',etd:'',confidence:Math.round(Math.max(...nameReadings.map(v=>v.confidence),.5)*100),usable:true,nameReadings,etbReadings,etdReadings,quantityReadings,clipped,rowIndex:i});
+   const etaReadings=await readField(im,row.eta,'eta'),etbReadings=await readField(im,row.etb,'etb'),etdReadings=await readField(im,row.etd,'etd');
+   const quantityReadings=needCargo&&!suffixOnly?await readField(im,row.cargo,'cargo'):[];
+   lower.push({name:voyageName(best,readVoyage(nameReadings,best,clipped)),eta:'',etb:'',etd:'',confidence:Math.round(Math.max(...nameReadings.map(v=>v.confidence),.5)*100),usable:true,nameReadings,etaReadings,etbReadings,etdReadings,quantityReadings,clipped,suffixOnly,rowIndex:i});
   }
   progress(Math.min(99,65+Math.round((i+1)/Math.max(1,rows.length)*34)));
  }
@@ -109,7 +111,7 @@ export async function scanUpperTables(im:RGB,grid:TopGrid,roster:LowerRaw[],bump
     nameReadings.push(...second.map(r=>({...r,variant:'second-name-'+r.variant})),...joined);
     best=selectName(joined,known);wrappedName=!!best;
    }
-   cell.nameReadings=nameReadings;if(best){cell.name=best;cell.text=best+'\n'+cell.text;}else if(partialOfKnown(cell.name))cell.name='';
+   cell.nameReadings=nameReadings;if(best){const detected=readVoyage(nameReadings,best);const prior=normalizeName(cell.name)===normalizeName(best)&&cell.confidence>=80?voyageNumber(cell.name):null;cell.name=voyageName(best,detected??prior);cell.text=cell.name+'\n'+cell.text;}else if(partialOfKnown(cell.name))cell.name='';
    const possible=roster.filter(r=>(selectName(r.nameReadings??[],[],!!r.clipped)||matchName(r.name,[],.65,!!r.clipped))===best);
    const qtyDict=possible.length===1?dictionaryQty(parseVoyage(possible[0].quantityReadings??[])):[];
    cell.quantityReadings=[];

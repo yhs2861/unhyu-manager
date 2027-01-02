@@ -1,14 +1,15 @@
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {MarineIcon} from '../components/MarineIcons';
-import {blankShip,dateKst,display,count,berthStatus,summarize,validate,demoPlan,type Plan,type Ship} from './model';
+import {blankShip,dateKst,display,count,berthStatus,summarize,validate,demoPlan,hasTopLowerBerthMismatch,shipStatusLabel,type Plan,type Ship} from './model';
 import {DEMO,configured,watchRole,watchPlan,login,logout,publish,watchMembers,approve,revokeMember,watchTopNotice,watchPlanDays,publishPlans,watchTop,watchSeen,markTopSeen,readTopCapture,repairPublishedRemarks,accountKey,type Role,type Member} from './shared';
 import type {User} from 'firebase/auth';
 import './port.css';
 import {selectFreshWeather,selectForecastDays,weatherIcon,weatherFreshness,type Weather} from './weather';
 import {dayOffset,validDay,type TopGrid} from './topGrid';
 import {fetchPilot,fetchPilotDetailed,type PilotResult,type PilotFeed} from './pilot';
-import {matchTop,draftShip,lowerVessels,normalizeName,type LowerRaw} from './topMatch';
+import {matchTop,draftShip,lowerVessels,type LowerRaw} from './topMatch';
+import {displayVoyageName,sameVoyage} from './nameEvidence';
 import {OriginalViewer} from './OriginalViewer';
 import {StaffAccess,StaffCodeAdmin} from './StaffAccess';
 import {mergeRemarks} from './topRemarks';
@@ -76,21 +77,22 @@ function Heading({title}:{title:string}){const nav=useNavigate();return <header 
 function Days({offset,setOffset}:{offset:number;setOffset:(v:number)=>void}){return <div className="port-tabs" aria-label="날짜 선택"><button type="button" aria-pressed={offset===0} onClick={()=>setOffset(0)}>오늘</button><button type="button" aria-pressed={offset===1} onClick={()=>setOffset(1)}>내일</button></div>;}
 function TopSchedule({ship,date,pilotFeed}:{ship:Ship;date:string;pilotFeed?:PilotFeed|null}){
  const c=compareTopSchedule(ship,date,pilotFeed?.rows??[]);
- return <section className="top-schedule"><p className="ship-times" aria-label="TOP 캡처 일정">{c.eta&&<>TOP 입항 {formatCallTime(c.eta)} · </>}TOP 접안 {formatCallTime(c.berth)} · TOP 이안 {formatCallTime(c.leave)}</p>
- {c.reasons.length>0&&<aside className="top-pilot-check" aria-label="도선사회 확인 필요"><strong>확인 필요</strong><small>{c.reasons.join(' · ')}</small><div className="top-pilot-times"><b>도선사회 도선예보{c.officialBerth!==null?' · '+c.officialBerth+'번 선석':''}</b>{c.officialIn&&<span>입항 도선 <b>{formatCallTime(c.officialIn)}</b></span>}{c.officialOut&&<span>출항 도선 <b>{formatCallTime(c.officialOut)}</b></span>}{!c.officialIn&&!c.officialOut&&<span>시간 확인 필요</span>}</div></aside>}</section>;
+ return <section className="top-schedule"><p className="ship-times" aria-label="TOP 캡처 일정">{c.eta&&<>TOP 도선 예정 {formatCallTime(c.eta)} · </>}TOP 접안 {formatCallTime(c.berth)} · TOP 이안 {formatCallTime(c.leave)}</p>
+ {c.reasons.length>0&&<aside className="top-pilot-check" aria-label="일정 확인 필요"><strong>확인 필요</strong><small>{c.reasons.join(' · ')}</small><div className="top-pilot-times"><b>도선사회 도선예보{c.officialBerth!==null?' · '+c.officialBerth+'번 선석':''}</b>{c.officialIn&&<span>입항 도선 <b>{formatCallTime(c.officialIn)}</b></span>}{c.officialOut&&<span>출항 도선 <b>{formatCallTime(c.officialOut)}</b></span>}{!c.officialIn&&!c.officialOut&&<span>시간 확인 필요</span>}</div></aside>}</section>;
 }
 function VesselLocation({ship:s}:{ship:Ship}){
  if(s.name.startsWith('선박명 미확인'))return <span className="port-muted">선박명 확인 후 위치 검색 가능</span>;
  const v=vesselLocation(s.name,s.imo);
  return <div className="ship-location">{v.imo?<><a className="map-link" target="_blank" rel="noopener noreferrer" href={v.url}>📍 선박 AIS 위치 보기 ↗</a>{v.alternative&&<a className="map-link" target="_blank" rel="noopener noreferrer" href={v.alternative}>다른 AIS 검색 ↗</a>}<small>IMO {v.imo} · {v.verified?'선박명 자동 연결':'입력한 식별번호'} · 마지막 AIS 수신 기준</small></>:<><a className="map-link" target="_blank" rel="noopener noreferrer" href={v.url}>📍 선박명으로 AIS 검색 ↗</a><small>새 선박 · {s.name} 검색</small></>}</div>;
 }
+function ShipDisplayName({name}:{name:string}){return <b className="ship-name">{displayVoyageName(name)}</b>;}
 function ShipCard({ship:s,date,pilotFeed}:{ship:Ship;date?:string;pilotFeed?:PilotFeed|null}){
- const status=berthStatus(s,date??dateKst()),after=status==='late';
+ const status=shipStatusLabel(s,date??dateKst()),after=status.tone==='late'&&berthStatus(s,date??dateKst())==='late';
  if(s.arrivalOnly)return null;
- return <article className={`port-card ship-card ${after?"late-ship":s.arrived?"berthed-ship":"expected-ship"}`}><div className="ship-title"><span className="port-icon"><MarineIcon name="ship"/></span><div><b>{s.name}</b><div className="ship-tags"><span>{s.berth?s.berth+'번 선석':'선석 미정'}</span>{after?<span className="late-tag">21:30 이후 접안</span>:status==='unknown'?<span className="late-tag">접안 확인 필요</span>:s.arrived?<span className="done-tag">{s.priorDay?'전날부터 접안':'접안 기록'}</span>:<span>{status==='prior'?'전날 이전 접안 예정(미확정)':'예정'}</span>}</div></div></div>
+ return <article className={`port-card ship-card ${after?"late-ship":s.arrived?"berthed-ship":"expected-ship"}`}><div className="ship-title"><span className="port-icon"><MarineIcon name="ship"/></span><div><ShipDisplayName name={s.name}/><div className="ship-tags"><span>{s.berth?s.berth+'번 선석':'선석 미정'}</span><span className={status.tone==='late'?'late-tag':status.tone==='done'?'done-tag':''}>{status.text}</span></div></div></div>
  <div className="ship-points"><div className="ship-discharge"><small>양하</small><b>{display(s.discharge)}</b></div><div className="ship-load"><small>선적</small><b>{display(s.load)}{s.extra?'+α':''}</b></div><div className="ship-count"><small>합계</small><b>{s.discharge===null||s.load===null?'미정':display(s.discharge+s.load)+(s.extra?'+α':'')}</b></div></div>
  <ShipRemarks ship={s}/>
- <TopSchedule ship={s} date={date??dateKst()} pilotFeed={pilotFeed}/>{s.sourceHint&&!s.sourceHint.includes('공식 도선예보와 선석·날짜 대조')&&<p className={s.sourceHint.includes('선석 상이')?'port-demo':'port-muted'}>{s.sourceHint}</p>}
+ <TopSchedule ship={s} date={date??dateKst()} pilotFeed={pilotFeed}/>{s.sourceHint&&!hasTopLowerBerthMismatch(s)&&!s.sourceHint.includes('공식 도선예보와 선석·날짜 대조')&&<p className={s.sourceHint.includes('선석 상이')?'port-demo':'port-muted'}>{s.sourceHint}</p>}
  <VesselLocation ship={s}/>
  </article>;
 }
@@ -122,7 +124,7 @@ function BatchTopPanel({date,role,meta,onClose}:{date:string;role:Role;meta:TopP
   for(let i=0;i<Math.min(7,g.columns);i++){
    const d=dayOffset(f,i);if(!upcomingDays([d]).length)continue;next[d]=[];
    for(const c of matched.filter(c=>c.column===i)){
-    const duplicate=next[d].find(s=>normalizeName(s.name)===normalizeName(c.resolvedName)&&c.resolvedName&&s.berth===c.berth);
+    const duplicate=next[d].find(s=>sameVoyage(s.name,c.resolvedName)&&c.resolvedName&&s.berth===c.berth);
     if(duplicate){duplicate.sourceHint='동일 선박 복수 구간 · 당일 작업수량 확인 필요';duplicate.discharge=null;duplicate.load=null;continue;}
     const sh=draftShip(c,blankShip(),next[d].length+1);const tile=img[c.column+':'+c.berth+':'+c.box.x];if(tile)sh.topCellImage=tile;delete sh.voyageDischarge;delete sh.voyageLoad;delete sh.voyageExtra;delete sh.voyageTba;delete sh.lastPortDate;delete sh.lastPortTime;delete sh.rCount;sh.unclassified=null;sh.equipmentScope='unknown';next[d].push(sh);crops[sh.id]=img[c.column+':'+c.berth+':'+c.box.x];
    }
@@ -148,7 +150,7 @@ function BatchTopPanel({date,role,meta,onClose}:{date:string;role:Role;meta:TopP
  }
  function setDayRows(rows:Ship[]){setDrafts(v=>({...v,[sel]:rows}));}
  const dates=Object.keys(drafts).sort(),rows=drafts[sel]??[],all=Object.values(drafts).flat();
- const unresolved=(s:Ship,d=sel)=>compareTopSchedule(s,d,pilotFeed?.rows??[]).reasons.length>0||s.name.startsWith('선박명 미확인')||!!s.sourceHint?.includes('OCR 후보')||!!s.sourceHint?.includes('선석 상이')||berthStatus(s,d)==='unknown'||((s.discharge===null||s.load===null)&&!s.sourceHint?.includes('TOP 원문 TBA'));
+ const unresolved=(s:Ship,d=sel)=>compareTopSchedule(s,d,pilotFeed?.rows??[]).reasons.length>0||s.name.startsWith('선박명 미확인')||!!s.sourceHint?.includes('OCR 후보')||berthStatus(s,d)==='unknown'||((s.discharge===null||s.load===null)&&!s.sourceHint?.includes('TOP 원문 TBA'));
  const issues=Object.entries(drafts).reduce((n,[d,list])=>n+list.filter(s=>unresolved(s,d)).length,0),unknownNames=all.filter(s=>s.name.startsWith('선박명 미확인')).length,known=all.length-unknownNames;
  async function saveAll(){
   if(!dates.length||!captureRef.current)return;
@@ -173,7 +175,7 @@ function BatchTopPanel({date,role,meta,onClose}:{date:string;role:Role;meta:TopP
  {dates.length>0&&<><section className="top-auto-summary"><strong>{dates.length}일 일정 자동 생성</strong><span>자동 식별 선박 {known}건 · 미확인 이름 {unknownNames}건</span><small>확인할 항목이 있는 일정 {issues}건 · 상단 작업표만 표시</small></section>
  <div className="forecast-date-jumps" aria-label="날짜별 초안">{dates.map(d=><button type="button" key={d} aria-pressed={d===sel} onClick={()=>{setSel(d);setEditing(false);}}>{d.slice(5)}</button>)}</div>
  <div className="top-review-heading"><b>{sel} · {rows.length}척 예정</b><button type="button" className="port-secondary" onClick={()=>setOnlyIssues(v=>!v)}>{onlyIssues?'전체 보기':'미확인만 보기'}</button></div>
- {!editing?<div className="top-auto-list">{rows.filter(s=>!onlyIssues||unresolved(s)).map(s=><article key={s.id} className="top-auto-row"><div><b>{s.name}</b><small>{s.berth?s.berth+'번 선석':'선석 미정'} · {s.previousDayPlanned?'전날 접안 예정(미확정)':'예정'}</small></div><div><span>양하 {display(s.discharge)} · 선적 {display(s.load)} {s.extra?'+α':''}</span></div><TopSchedule ship={s} date={sel} pilotFeed={pilotFeed}/><ShipRemarks ship={s}/><small className={unresolved(s)?'top-alert':'top-verified'}>{s.sourceHint||'원본 확인'}{unresolved(s)?' · 미정 포함':''}</small></article>)}
+ {!editing?<div className="top-auto-list">{rows.filter(s=>!onlyIssues||unresolved(s)).map(s=><article key={s.id} className="top-auto-row"><div><ShipDisplayName name={s.name}/><small>{s.berth?s.berth+'번 선석':'선석 미정'} · {s.previousDayPlanned?'전날 접안 예정(미확정)':'예정'}</small></div><div><span>양하 {display(s.discharge)} · 선적 {display(s.load)} {s.extra?'+α':''}</span></div><TopSchedule ship={s} date={sel} pilotFeed={pilotFeed}/><ShipRemarks ship={s}/><small className={unresolved(s)?'top-alert':'top-verified'}>{hasTopLowerBerthMismatch(s)?'TOP 상단 선석 기준':s.sourceHint||'원본 확인'}{unresolved(s)?' · 미정 포함':''}</small></article>)}
  {!rows.length&&<p className="port-muted">표에 표시된 작업선박 없음</p>}</div>:<><ShipFields rows={rows} cells={cropByRow} change={(i,update)=>setDayRows(rows.map((s,j)=>i===j?{...s,...update,sourceHint:'관리자 수정'}:s))} remove={i=>setDayRows(rows.filter((_,j)=>i!==j))}/><button type="button" className="port-secondary" onClick={()=>setDayRows([...rows,blankShip()])}>＋ 선박 추가</button></>}
  <button type="button" className="port-secondary" onClick={()=>setEditing(v=>!v)}>{editing?'수정 완료':'필요한 부분만 수정'}</button>
  <button type="button" className="port-primary" disabled={!!progress||!validDay(sourceDate)} onClick={()=>void saveAll()}>전체 {dates.length}일 일정 게시 (미정 포함)</button></>}

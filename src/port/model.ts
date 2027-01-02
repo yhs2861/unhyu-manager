@@ -9,11 +9,33 @@ export type Ship = {
 export type Plan = {date:string; updatedAt:string; sourceDate:string; ships:Ship[]};
 export const count = (v:string):CargoCount => v.trim()==='' ? null : Number(v.replace(/,/g,''));
 export const display = (v:CargoCount) => v===null?'미정':v.toLocaleString('ko-KR');
+// preview.40 saved these OCR times verbatim in the generated evidence hint when
+// TOP upper/lower berths differed. Recover only that exact, bounded format.
+// Never infer an ETB from official pilot boarding or alter persisted data.
+export function recoveredTopTimes(s:Ship,date:string){
+ const hint=s.sourceHint??'';
+ const m=hint.match(/^TOP 상·하단 선박 이름 대조 · 하단 접안 선석 상이\(상단 ([4-7])번 \/ 하단 ([4-7])번 판독, 확인 필요\) · 하단 TOP 접안 (\d{1,2})\/(\d{1,2}) ((?:[01]\d|2[0-3]):[0-5]\d) · 이안 (\d{1,2})\/(\d{1,2}) ((?:[01]\d|2[0-3]):[0-5]\d)(?: · |$)/);
+ if(!m||!validCalendarDay(date)||+m[1]!==s.berth||m[1]===m[2]||s.name.startsWith('선박명 미확인'))return null;
+ const base=Date.parse(date+'T00:00:00Z');
+ const fromMD=(month:string,day:string)=>Array.from({length:13},(_,i)=>new Date(base+(i-6)*86400000).toISOString().slice(0,10)).find(d=>+d.slice(5,7)===+month&&+d.slice(8)===+day);
+ const etbDate=fromMD(m[3],m[4]),etdDate=fromMD(m[6],m[7]);
+ if(!etbDate||!etdDate||etbDate>date||etdDate<date||etbDate+'T'+m[5]>etdDate+'T'+m[8])return null;
+ return {etbDate,etbTime:m[5],etdDate,etdTime:m[8],lowerBerth:+m[2]};
+}
+export function topScheduleShip(s:Ship,date:string):Ship{
+ const t=recoveredTopTimes(s,date);
+ if(!t)return s;
+ // An explicit/manual day time or stored time remains authoritative.
+ return {...s,...(!s.etbDate&&!s.etbTime&&!s.berthTime?{etbDate:t.etbDate,etbTime:t.etbTime}:{}),...(!s.etdDate&&!s.etdTime&&!s.departure?{etdDate:t.etdDate,etdTime:t.etdTime}:{})};
+}
+export function hasTopLowerBerthMismatch(s:Ship){return !!s.sourceHint?.includes('하단 접안 선석 상이');}
 // The selected upper TOP day is the work plan. Missing ETB is a warning,
 // not evidence that the scheduled work is absent. Only a known same-day
 // berthing after the cutoff excludes its work; lower-only arrivals never count.
 export function berthStatus(s:Ship,date?:string):'prior'|'scheduled'|'late'|'unknown' {
  if(s.priorDay)return 'prior';
+ // Upper berth remains authoritative; uniquely matched TOP dates/times apply.
+ if(date)s=topScheduleShip(s,date);
  const timeValid=(t:string|undefined):t is string=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
  // Day-specific/manual ETB takes priority over the stored voyage metadata.
  if(s.previousDayPlanned&&(!date||!validCalendarDay(s.etbDate)))return 'prior';
@@ -25,6 +47,23 @@ export function berthStatus(s:Ship,date?:string):'prior'|'scheduled'|'late'|'unk
   return 'unknown';
  }
  return s.previousDayPlanned?'prior':'unknown';
+}
+export function shipStatusLabel(s:Ship,date:string,now=Date.now()):{text:string;tone:'late'|'done'|'normal'}{
+ const status=berthStatus(s,date);
+ if(status==='late')return {text:'21:30 이후 접안',tone:'late'};
+ if(s.arrived)return {text:s.priorDay?'전날부터 접안':'접안 기록',tone:'done'};
+ const t=topScheduleShip(s,date),kst=new Date(now+9*3600000).toISOString().slice(0,16),today=kst.slice(0,10);
+ const clock=(d:string|undefined,v:string|undefined)=>validCalendarDay(d)&&v&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?d+'T'+v:'';
+ const start=t.berthTime?clock(date,t.berthTime):clock(t.etbDate,t.etbTime);
+ const end=t.departure?clock(date,t.departure):clock(t.etdDate,t.etdTime);
+ if(date===today&&start&&end&&start<=end){
+  if(start<=kst&&kst<=end)return {text:'접안 중(TOP 기준)',tone:'done'};
+  if(kst>end)return {text:'이안 예정시간 경과',tone:'normal'};
+ }
+ if(date===today&&start&&start<=kst&&!end)return {text:'접안 예정시간 경과',tone:'normal'};
+ if(status==='prior')return {text:'계속 작업 예정',tone:'normal'};
+ if(status==='unknown')return {text:'접안 확인 필요',tone:'late'};
+ return {text:'예정',tone:'normal'};
 }
 export const late = (s:Ship,date?:string) => !s.arrivalOnly && berthStatus(s,date)==='late';
 export function summarize(ships:Ship[],date?:string) {

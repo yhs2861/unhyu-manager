@@ -3,7 +3,8 @@ import {readFileSync,existsSync,readdirSync} from 'node:fs';
 const packageJson=JSON.parse(readFileSync('package.json','utf8'));
 const html=readFileSync('dist/index.html','utf8'),sw=readFileSync('dist/sw.js','utf8');
 const manifest=JSON.parse(readFileSync('dist/manifest.webmanifest','utf8'));
-assert(sw.includes('unhyu-manager-'+packageJson.version));
+assert(sw.includes('unhyu-manager-'+packageJson.version+'-'));
+assert(/[a-f0-9]{12}'/.test(sw.split('CACHE_NAME = ')[1].split(';')[0]),'Internal cache fingerprint');
 assert(!sw.includes('__BUILD_VERSION__')&&!sw.includes('__BUILD_ASSETS__'));
 for(const file of readdirSync('dist/assets').filter(v=>/^index-[\w-]+\.(js|css)$/.test(v))){
  assert(sw.includes('assets/'+file),'Core asset not precached');

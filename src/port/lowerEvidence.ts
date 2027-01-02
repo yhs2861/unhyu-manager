@@ -41,7 +41,7 @@ export type TimeEvidence={day:number|null;time:string;berth:number|null};
 export function parseTimeEvidence(rs:NeuralReading[],berth=false):TimeEvidence{
  const options:{day:number;time:string;berth:number|null;r:NeuralReading}[]=[];
  for(const r of rs){if(r.confidence<.45)continue;const raw=normalized(r.text).replace(/[OD]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
-  const m=raw.match(/^(\d{2})\/?(\d{2})(\d{2})(?:\(?(0?[4-7])\)?)?$/);if(!m)continue;
+  const m=raw.match(/^(\d{1,2})\/(\d{2}):?(\d{2})(?:\(?(0?[4-7])\)?)?$/)??raw.match(/^(\d{2})(\d{2}):?(\d{2})(?:\(?(0?[4-7])\)?)?$/);if(!m)continue;
   const d=+m[1],h=+m[2],min=+m[3],b=m[4]?+m[4]:null;
   if(d<1||d>31)continue;
   options.push({day:d,time:h<24&&min<60?m[2]+':'+m[3]:'',berth:berth?b:null,r});
@@ -62,7 +62,7 @@ export function parseTimeEvidence(rs:NeuralReading[],berth=false):TimeEvidence{
 export function timeDayOptions(rs:NeuralReading[]){
  const m=new Map<number,Map<string,number>>();
  for(const r of rs){if(r.confidence<.55)continue;const t=normalized(r.text).replace(/[OD]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
-  const x=t.match(/^(\d{2})\/?\d{4}(?:\(?0?[4-7]\)?)?$/);if(!x)continue;const d=+x[1];if(d<1||d>31)continue;
+  const x=t.match(/^(\d{1,2})\/\d{2}:?\d{2}(?:\(?0?[4-7]\)?)?$/)??t.match(/^(\d{2})\d{2}:?\d{2}(?:\(?0?[4-7]\)?)?$/);if(!x)continue;const d=+x[1];if(d<1||d>31)continue;
   const z=m.get(d)??new Map();z.set(r.engine+':'+r.variant,strength(r));m.set(d,z);
  }
  return [...m].map(([day,vs])=>({day,score:Math.min(4,sum([...vs.values()].sort((a,b)=>b-a).slice(0,4)))+new Set([...vs.keys()].map(k=>k.split(':')[0])).size*.25})).sort((a,b)=>b.score-a.score);

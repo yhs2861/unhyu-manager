@@ -80,7 +80,7 @@ export function parseTopCell(raw:string,confidence:number,usable:boolean){
  const text=raw.trim(),lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean);
  let name='',discharge:number|null=null,load:number|null=null;
  if(usable&&confidence>=65){
-  const m=lines[0]?.match(/^(?:(?:GLOVIS|RCC|VIOLET|GRAND|DONG[- ]A|TRIUMPH|LEO|ARGUS|MODERN|MORNING|LAPIS|HORIZON|SIEM|PARANA)\s+[A-Za-z][A-Za-z -]{1,45})(?:-\d(?:st|nd|rd|th))?$/i);
+  const m=lines[0]?.match(/^(?:(?:GLOVIS|RCC|VIOLET|GRAND|DONG[- ]A|TRIUMPH|LEO|ARGUS|MODERN|MORNING|LAPIS|HORIZON|SIEM|PARANA)\s+[A-Za-z][A-Za-z -]{1,45})(?:[- ]?\d{1,2}(?:st|nd|rd|th))?$/i);
   if(m)name=m[0].toUpperCase();
  }
  if(usable&&confidence>=80&&name&&!/\bTBA\b/i.test(text)){

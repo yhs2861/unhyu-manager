@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -38,5 +39,6 @@ if(!assets.some(name=>name.endsWith('.js'))||!assets.some(name=>name.endsWith('.
 const sw=path.join(dist,'sw.js');
 const template=readFileSync(sw,'utf8');
 if(!template.includes('__BUILD_VERSION__')||!template.includes('/*__BUILD_ASSETS__*/ []'))throw new Error('Service worker build markers missing');
-writeFileSync(sw,template.replace('__BUILD_VERSION__',version).replace('/*__BUILD_ASSETS__*/ []',JSON.stringify(assets)));
+const buildFingerprint=createHash('sha256').update(JSON.stringify(readdirSync(path.join(dist,'assets')).sort())).digest('hex').slice(0,12);
+writeFileSync(sw,template.replace('__BUILD_VERSION__',version+'-'+buildFingerprint).replace('/*__BUILD_ASSETS__*/ []',JSON.stringify(assets)));
 

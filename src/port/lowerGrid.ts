@@ -7,7 +7,7 @@ const median=(v:number[])=>{v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)]?
 export function lowerGrid(image:RGB,grid:TopGrid):LowerCellRow[]{
  const {data,width,height}=image,clipped=grid.box.x<width*.025,scale=grid.box.w/(clipped?708:665);
  const g=(x:number,y:number)=>{const i=(y*width+x)*4;return (data[i]+data[i+1]+data[i+2])/3;};
- const expected=(clipped?[21,65,116,151,184,233,270]:[grid.box.x-1,grid.box.x+60*scale,grid.box.x+109*scale,grid.box.x+140*scale,grid.box.x+172*scale,grid.box.x+218*scale,grid.box.x+252*scale]).map(Math.round);
+ const expected=(clipped?[21,65,116,151,184,233,270].map(x=>grid.box.x+x*scale):[grid.box.x-1,grid.box.x+60*scale,grid.box.x+109*scale,grid.box.x+140*scale,grid.box.x+172*scale,grid.box.x+218*scale,grid.box.x+252*scale]).map(Math.round);
  const top=grid.box.y+grid.box.h, scanStart=Math.max(2,Math.round(top+23*scale)),scanBottom=Math.min(height-3,Math.round(top+grid.box.w*1.4));
  const xs=expected.map(target=>{
   const radius=Math.max(3,Math.round(scale*6));let best=target,score=-Infinity;
