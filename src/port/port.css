@@ -115,3 +115,11 @@
 .port-admin .port-admin-account{border-top:1px solid #d9e6e6;margin-top:12px;padding-top:12px;gap:8px}
 .port-admin-account span{min-width:0;overflow-wrap:anywhere}
 .port-admin-account button{flex:0 0 auto;min-height:36px}
+
+/* Administrator-only in-app notification, above the persistent bottom navigation. */
+.staff-grant-alert{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:450px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;box-sizing:border-box;background:#e9f7f3;border:1px solid #b4ded6;border-radius:16px;padding:14px;box-shadow:0 5px 20px #173d4930;color:#17554f}
+.staff-grant-alert>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.staff-grant-alert b{display:block;font-size:15px;line-height:1.4}
+.staff-grant-alert ul{margin:4px 0;padding-left:1.3em;max-height:100px;overflow:auto;line-height:1.45;font-size:14px;color:#183d4c}
+.staff-grant-alert small{display:block;font-size:12px;line-height:1.4;color:#476c70}
+.staff-grant-alert button{flex:none;min-width:60px;min-height:42px;padding:8px 12px;border:0;border-radius:10px;background:#087f7d;color:white;font-weight:700;font-size:14px;cursor:pointer}

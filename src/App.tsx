@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { PortShipsPage, PortWeatherPage } from './port/PortInfo';
+import StaffAlerts from './port/StaffAlerts';
 import BottomNavigation from './components/BottomNavigation';
 import { useTabSwipe } from './components/useTabSwipe';
 import CalendarPage from './pages/Calendar/CalendarPage';
@@ -52,6 +53,7 @@ function AppRoutes() {
       ) : null}
       {showBottomNavigation ? <BottomNavigation /> : null}
     </div>
+    {showBottomNavigation && <StaffAlerts hidden={showNotice || !!preview} />}
     {showNotice ? <ReleaseAnnouncement onDismiss={() => setNoticeOpen(false)} /> : null}
     </>
   );

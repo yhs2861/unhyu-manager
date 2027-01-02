@@ -173,14 +173,20 @@ const demoMemberKey='unhyu-port-demo-members-v1';
 const mockMembers:Member[]=[{uid:'mock-pending',name:'가상 가입 신청자',email:'pending@example.test',role:'pending'},{uid:'mock-reader',name:'가상 승인 직원',email:'reader@example.test',role:'reader'}];
 function loadDemoMembers():Member[]{try{return JSON.parse(localStorage.getItem(demoMemberKey)||'null')??mockMembers;}catch{return mockMembers;}}
 function saveDemoMembers(m:Member[]){localStorage.setItem(demoMemberKey,JSON.stringify(m));window.dispatchEvent(new Event(event));}
-export function watchMembers(role:Role,cb:(m:Member[])=>void,onError:()=>void):Unsubscribe{
+export function watchMembers(role:Role,cb:(m:Member[])=>void,onError:()=>void,serverOnly=false):Unsubscribe{
  if(role!=='admin'){cb([]);return()=>{};}
  if(DEMO){const load=()=>cb(loadDemoMembers());load();window.addEventListener(event,load);window.addEventListener('storage',load);return()=>{window.removeEventListener(event,load);window.removeEventListener('storage',load);};}
- if(!db){cb([]);onError();return()=>{};}
- let google:Member[]=[],code:Member[]=[];
- const send=()=>cb([...google,...code]);
- const stopGoogle=onSnapshot(collection(db,'portMembers'),s=>{google=s.docs.map(d=>({...d.data(),uid:d.id} as Member)).filter(m=>m.role==='reader'||m.role==='pending');send();},()=>{google=[];send();onError();});
- const stopCode=onSnapshot(collection(db,'portCodeMembers'),s=>{code=s.docs.filter(d=>d.data().role==='reader').map(d=>({uid:d.id,role:'reader',name:typeof d.data().name==='string'&&d.data().name.trim()?d.data().name:'이름 미등록',email:'코드 인증',access:'code',registeredAt:d.data().requestedAt?.toDate?.()?.toISOString?.()}));send();},()=>{code=[];send();});
+ if(!db){if(!serverOnly)cb([]);onError();return()=>{};}
+ let google:Member[]=[],code:Member[]=[],googleReady=false,codeReady=false;
+ const send=()=>{if(!serverOnly||googleReady&&codeReady)cb([...google,...code]);};
+ const stopGoogle=onSnapshot(collection(db,'portMembers'),{includeMetadataChanges:serverOnly},s=>{
+  googleReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;
+  google=s.docs.map(d=>({...d.data(),uid:d.id} as Member)).filter(m=>m.role==='reader'||m.role==='pending');send();
+ },()=>{google=[];googleReady=false;send();onError();});
+ const stopCode=onSnapshot(collection(db,'portCodeMembers'),{includeMetadataChanges:serverOnly},s=>{
+  codeReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;
+  code=s.docs.filter(d=>d.data().role==='reader').map(d=>({uid:d.id,role:'reader',name:typeof d.data().name==='string'&&d.data().name.trim()?d.data().name:'이름 미등록',email:'코드 인증',access:'code',registeredAt:d.data().requestedAt?.toDate?.()?.toISOString?.()}));send();
+ },()=>{code=[];codeReady=false;send();onError();});
  return()=>{stopGoogle();stopCode();};
 }
 export async function approve(uid:string,role:Role){
