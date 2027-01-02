@@ -21,3 +21,5 @@
 .staff-reissue-buttons button:focus-visible{outline:3px solid #a9dad4;outline-offset:2px}
 .staff-copy-toast{position:fixed;z-index:120000;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 82px));transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:13px 18px;max-width:calc(100% - 28px);box-sizing:border-box;white-space:nowrap;border-radius:14px;background:#164b47;color:#fff;font-size:clamp(12px,3.7vw,15px);font-weight:800;box-shadow:0 8px 28px #0b363b55;pointer-events:none}
 .staff-copy-toast b{font-size:17px;color:#a9f0d5}
+
+.staff-code-help{display:block;color:#0b706c;font-size:.83rem;line-height:1.5;font-weight:700;margin:1px 0 5px}

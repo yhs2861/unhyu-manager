@@ -21,3 +21,10 @@ for(let i=0;i<4;i++){for(let y=205+i*29;y<228+i*29;y++)for(let x=230;x<516;x++){
 const grid=m.gridGeometry(rgba,w,h);assert.ok(grid);assert.equal(grid.columns,7);assert.ok(grid.cells.length>=28);
 assert.ok(grid.cells.some(c=>c.column===2&&c.berth===6&&c.occupied));
 console.log('TOP 7일 그리드, 날짜 경계, 불확실 수량 차단, 미정 유지 통과');
+// Near-identical colored ships separated by the printed vertical rule.
+// A continuous divider, not isolated text strokes, splits the work slots.
+const sameColor=rgba.slice(),middle=Math.round(w*(.059+.1336*2.5));
+for(let y=205+2*29;y<228+2*29;y++){const j=(y*w+middle)*4;sameColor[j]=sameColor[j+1]=sameColor[j+2]=110;}
+const twoSlots=m.gridGeometry(sameColor,w,h).cells.filter(c=>c.column===2&&c.berth===6&&c.occupied);
+assert.equal(twoSlots.length,2);assert.equal(m.gridGeometry(sameColor,w,h).cells.filter(c=>c.column===2&&c.berth===5&&c.occupied).length,1);
+console.log('Continuous same-color divider separates two vessels on one date/berth.');

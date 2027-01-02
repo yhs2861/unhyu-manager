@@ -25,3 +25,5 @@ assert.equal(validStaffName('양 희수'),true);
 assert.equal(validStaffName('Jane Doe'),true);
 assert.equal(normalizeStaffName('  테스트   직원 '),'테스트 직원');
 console.log('Required display-name validation passed.');
+
+const loginScreen=readFileSync('src/port/StaffAccess.tsx','utf8');assert.ok(loginScreen.includes('직원 접속코드는 관리자 양희수에게 문의해 주세요.'));assert.ok(loginScreen.includes('aria-describedby="port-staff-code-help"'));

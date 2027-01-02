@@ -10,7 +10,8 @@ export function StaffAccess(){
  async function adminLogin(){if(busy)return;setBusy(true);setError('');try{await login('admin');}catch(e){setError(e instanceof Error?e.message:'관리자 로그인에 실패했습니다.');}finally{setBusy(false);}}
  return <section className="port-card staff-access">
   <h2>동료 전용 항만정보</h2><p>이름과 관리자에게 받은 접속코드를 처음 한 번만 입력하면 이 기기에서 계속 볼 수 있어요.</p>
-  <form onSubmit={submit}><label htmlFor="port-staff-name">이름 (필수)</label><input id="port-staff-name" type="text" autoComplete="name" placeholder="이름을 입력해 주세요" required value={name} maxLength={40} onChange={e=>{setName(e.target.value);setError('');}}/><label htmlFor="port-staff-code">직원 접속코드</label><input id="port-staff-code" type="text" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" value={code} maxLength={64} onChange={e=>{setCode(e.target.value);setError('');}}/>
+  <form onSubmit={submit}><label htmlFor="port-staff-name">이름 (필수)</label><input id="port-staff-name" type="text" autoComplete="name" placeholder="이름을 입력해 주세요" required value={name} maxLength={40} onChange={e=>{setName(e.target.value);setError('');}}/><label htmlFor="port-staff-code">직원 접속코드</label><input id="port-staff-code" aria-describedby="port-staff-code-help" type="text" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" value={code} maxLength={64} onChange={e=>{setCode(e.target.value);setError('');}}/>
+   <small id="port-staff-code-help" className="staff-code-help">직원 접속코드는 관리자 양희수에게 문의해 주세요.</small>
    <button className="port-primary" type="submit" disabled={busy||!(configured||DEMO)||!validAccessCode(code)||!validStaffName(name)}>{busy?'연결 중…':'접속하기'}</button>
   </form>
   {error&&<p className="staff-code-error" role="alert">{error}</p>}

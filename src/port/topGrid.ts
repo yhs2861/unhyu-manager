@@ -48,7 +48,23 @@ export function gridGeometry(data:Uint8ClampedArray,w:number,h:number):TopGrid|n
   const span=Math.max(3,Math.round((right-left)*.06)),min=Math.max(12,Math.round((right-left)*.25));
   const average=(from:number,to:number)=>[0,1,2].map(c=>median(colors.slice(from,to).map(v=>v[c])));
   const candidates:{x:number;score:number}[]=[];
-  for(let i=Math.max(min,Math.floor(colors.length*.35));i<Math.min(colors.length-min,Math.ceil(colors.length*.65));i++){const a=average(i-span,i-1),b=average(i+1,i+span),score=diff(a,b);const color=(v:number[])=>Math.max(...v)>=190&&(Math.max(...v)-Math.min(...v)>=22||Math.min(...v)>=225);if(score>65&&color(a)&&color(b))candidates.push({x:i,score});}
+  for(let i=Math.max(min,Math.floor(colors.length*.35));i<Math.min(colors.length-min,Math.ceil(colors.length*.65));i++){
+   const a=average(i-span,i-1),b=average(i+1,i+span),colorDiff=diff(a,b);
+   const color=(v:number[])=>Math.max(...v)>=190&&(Math.max(...v)-Math.min(...v)>=22||Math.min(...v)>=225);
+   // Same or near-same colored adjacent ships can share a date. A physical
+   // vertical divider spans the colored row; text strokes don't. Measure
+   // sustained center contrast versus the neighboring columns independently.
+   const gap=Math.max(2,Math.round(w/480)),contrasts:number[]=[];
+   const x=left+i;for(let yy=y+2;yy<y2-2;yy++){let l=0,r=0;for(let d=1;d<=gap;d++){l+=grey(x-d,yy);r+=grey(x+d,yy);}contrasts.push((l+r)/(2*gap)-grey(x,yy));}
+   const coverage=contrasts.filter(v=>v>8).length/Math.max(1,contrasts.length),line=median(contrasts);
+   // A scrollbar or overlay may also be vertical, but continues through
+   // the merged date header. A printed intra-day divider starts in the berth.
+   let headerInk=0,headerCount=0;
+   for(let yy=top+2;yy<first.a-2;yy++){let l=0,r=0;for(let d=1;d<=gap;d++){l+=grey(x-d,yy);r+=grey(x+d,yy);}headerCount++;if((l+r)/(2*gap)-grey(x,yy)>8)headerInk++;}
+   const overlay=headerCount>=5&&headerInk/headerCount>=.78;
+   const divider=coverage>=.77&&line>=12&&!overlay;
+   if((colorDiff>65||divider)&&color(a)&&color(b))candidates.push({x:i,score:Math.max(colorDiff,divider?80+Math.min(100,line):0)});
+  }
   const cuts=[0,colors.length];const cut=candidates.sort((a,b)=>b.score-a.score)[0];if(cut&&cuts.every(x=>Math.abs(x-cut.x)>=min))cuts.push(cut.x);
   cuts.sort((a,b)=>a-b);
   for(let k=0;k<cuts.length-1;k++){
