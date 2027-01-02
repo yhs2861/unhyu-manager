@@ -99,3 +99,15 @@ assert.equal(match.matchTop(spirit,'2031-01-01',[],[partialSpirit])[0].lower,par
 assert.equal(match.matchTop(spirit,'2031-01-01',[],[{...partialSpirit,berth:6}])[0].lower,undefined);
 assert.equal(match.matchTop(spirit,'2031-01-01',[],[{...partialSpirit,date:'2031-01-01',departureDate:'2031-01-02'}])[0].lower,undefined);
 console.log('Clipped suffix and ordinal recovery with date/berth ambiguity guards.');
+
+const etaOnlyRoster=match.lowerVessels([{...ocrEtaRow,etbReadings:[],etdReadings:[]}],'2031-01-01');
+assert.equal(etaOnlyRoster[0].berth,null);
+const etaOnlyCell=match.matchTop(g([cell(1,'GLOVIS SUN-2ND',{berth:4})]),'2031-01-01',[],etaOnlyRoster)[0];
+const etaOnlyDraft=match.draftShip(etaOnlyCell,{name:'',id:'eta-only'},1);
+assert.equal(etaOnlyDraft.etaTime,'06:00');assert.equal(etaOnlyDraft.etaDate,'2031-01-02');assert.equal(etaOnlyDraft.etbTime,'');assert.equal(etaOnlyDraft.etdTime,'');
+assert.equal(etaOnlyDraft.berth,4);
+const duplicate=match.matchTop(g([cell(1,'GLOVIS SUN-2ND',{berth:4})]),'2031-01-01',[],[...etaOnlyRoster,{...etaOnlyRoster[0],etaTime:'07:00'}])[0];
+assert.equal(duplicate.useLowerEta,false);
+const far=match.matchTop(g([cell(1,'GLOVIS SUN-2ND',{berth:4})]),'2031-01-01',[],[{...etaOnlyRoster[0],etaDate:'2031-01-07'}])[0];
+assert.equal(far.useLowerEta,false);
+console.log('ETA-only lower row retained with unique vessel/ordinal and plausible day; ambiguous or distant ETA rejected.');

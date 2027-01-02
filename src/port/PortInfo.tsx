@@ -78,7 +78,7 @@ function Days({offset,setOffset}:{offset:number;setOffset:(v:number)=>void}){ret
 function TopSchedule({ship,date,pilotFeed}:{ship:Ship;date:string;pilotFeed?:PilotFeed|null}){
  const c=compareTopSchedule(ship,date,pilotFeed?.rows??[]);
  return <section className="top-schedule"><p className="ship-times" aria-label="TOP 캡처 일정">{c.eta&&<>TOP 도선 예정 {formatCallTime(c.eta)} · </>}TOP 접안 {formatCallTime(c.berth)} · TOP 이안 {formatCallTime(c.leave)}</p>
- {c.reasons.length>0&&<aside className="top-pilot-check" aria-label="일정 확인 필요"><strong>확인 필요</strong><small>{c.reasons.join(' · ')}</small><div className="top-pilot-times"><b>도선사회 도선예보{c.officialBerth!==null?' · '+c.officialBerth+'번 선석':''}</b>{c.officialIn&&<span>입항 도선 <b>{formatCallTime(c.officialIn)}</b></span>}{c.officialOut&&<span>출항 도선 <b>{formatCallTime(c.officialOut)}</b></span>}{!c.officialIn&&!c.officialOut&&<span>시간 확인 필요</span>}</div></aside>}</section>;
+ {c.reasons.length>0&&<aside className="top-pilot-check" aria-label="일정 확인 필요"><strong>확인 필요</strong><small>{c.reasons.join(' · ')}</small><div className="top-pilot-times"><b>도선사회 도선예보{c.berthDifference&&c.officialBerth!==null?' · '+c.officialBerth+'번 선석':''}</b>{c.incomingDifference&&c.officialIn&&<span>입항 도선 <b>{formatCallTime(c.officialIn)}</b></span>}{c.outgoingDifference&&c.officialOut&&<span>출항 도선 <b>{formatCallTime(c.officialOut)}</b></span>}</div></aside>}</section>;
 }
 function VesselLocation({ship:s}:{ship:Ship}){
  if(s.name.startsWith('선박명 미확인'))return <span className="port-muted">선박명 확인 후 위치 검색 가능</span>;

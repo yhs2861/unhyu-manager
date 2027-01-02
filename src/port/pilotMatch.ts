@@ -14,9 +14,8 @@ export function matchCallTimes(ship:Ship,date:string,rows:PilotRow[]){
  const activeArrival=(r:PilotRow)=>!related.some(o=>o.berth===r.berth&&o.direction==='out'&&o.date<date&&(o.date>r.date||o.date===r.date&&(!o.pob||!r.pob||o.pob>=r.pob)));
  // A call may be delayed; only use a future arrival within two days of the selected TOP slot/ETB.
  const inbound=related.filter(r=>r.direction==='in'&&activeArrival(r)&&r.date<=dayOffset(date,2)&&r.date>=dayOffset(ship.etbDate||date,-6));
- const sameBerth=inbound.filter(r=>r.berth===ship.berth);
- const candidates=sameBerth.length?sameBerth:inbound;
- const anchor=ship.etbDate||date;
+ const candidates=inbound;
+ const anchor=ship.etaDate||ship.etbDate||date;
  const score=(r:PilotRow)=>Math.abs(Date.parse(r.date)-Date.parse(anchor));
  const ranked=[...candidates].sort((a,b)=>score(a)-score(b));
  const nearest=ranked[0]?ranked.filter(r=>score(r)===score(ranked[0])):[];

@@ -3,7 +3,7 @@ import type {PilotRow} from './pilot';
 import type {Ship} from './model';
 import type {NeuralReading} from './neuralOcr';
 import {resolveQuantityEvidence,corroborateDay,reconcileTwoDay} from './quantityEvidence';
-export type MatchedCell=TopCell&{resolvedName:string;source:'pilot'|'ocr'|'continuation'|'unknown';pilot:string;berthTime:string;departure:string;previousDayPlanned:boolean;reason:string;lower?:LowerVessel;useLowerTimes?:boolean;};
+export type MatchedCell=TopCell&{resolvedName:string;source:'pilot'|'ocr'|'continuation'|'unknown';pilot:string;berthTime:string;departure:string;previousDayPlanned:boolean;reason:string;lower?:LowerVessel;useLowerTimes?:boolean;useLowerEta?:boolean;};
 export type LowerRaw={name:string;eta:string;etb:string;etd:string;confidence:number;usable:boolean;quantityReadings?:NeuralReading[];nameReadings?:NeuralReading[];etaReadings?:NeuralReading[];etbReadings?:NeuralReading[];etdReadings?:NeuralReading[];lastPortReadings?:NeuralReading[];clipped?:boolean;suffixOnly?:boolean;rowIndex?:number;};
 export type LowerVessel={name:string;raw:string;date:string;pilot:string;berthTime:string;departureDate:string;departure:string;berth:number|null;confidence:number;quantityReadings?:NeuralReading[];etaDate?:string;etaTime?:string;voyageDischarge?:number|null;voyageLoad?:number|null;voyageExtra?:boolean;voyageTba?:boolean;lastPortDate?:string;lastPortTime?:string;suffixOnly?:boolean;rowIndex?:number;};
 import {normalizeName,matchName,selectName,partialOfKnown,partialUpperName,nameCandidates,voyageNumber,voyageName,readVoyage} from './nameEvidence';
@@ -121,6 +121,13 @@ export function matchTop(grid:TopGrid,firstDate:string,pilots:PilotRow[],lower:L
   if(name)name=voyageName(name,ordinal??lowerIdentity);
   const sameCall=!!l&&overlaps(l)&&((ordinal!==null&&exact.length===1&&exact[0]===l)||(dated.length===1&&!otherOverlapping));
   const timingLower=l&&(l.berth===berth||sameCall)?l:null;
+  // ETA may be printed when ETB/ETD and the lower berth are still blank.
+  // Keep it only when the TOP call is uniquely identified and its date is
+  // near the work slot. Never guess from a clipped ambiguous suffix.
+  const etaNear=(v:LowerVessel)=>!!v.etaDate&&!!v.etaTime&&v.etaDate<=end&&v.etaDate>=dayOffset(start,-3);
+  const etaCandidates=candidates.filter(etaNear);
+  const otherEtaCall=l&&allGroups.some(other=>other!==group&&other.some(v=>normalizeName(v.name)===normalizeName(name))&&dates(other[0])<=dayOffset(l.etaDate||start,3)&&dates(other[other.length-1])>=dayOffset(l.etaDate||start,-1)&&!(ordinal!==null&&other.some(v=>voyageNumber(v.name)!==null&&voyageNumber(v.name)!==ordinal)));
+  const etaLower=!!l&&(!!timingLower||(!l.suffixOnly&&etaNear(l)&&etaCandidates.length===1&&etaCandidates[0]===l&&(ordinal!==null&&exact.length===1&&exact[0]===l||candidates.length===1&&!otherEtaCall)));
   const incoming=inbound.filter(p=>name&&normalizeName(p.name)===normalizeName(name));
   const leaving=outbound.filter(p=>name&&normalizeName(p.name)===normalizeName(name));
   const cargoLower=l?.berth===berth?l:null;
@@ -140,14 +147,14 @@ export function matchTop(grid:TopGrid,firstDate:string,pilots:PilotRow[],lower:L
    const idx=active.indexOf(c);if(!c.quantityUnknown&&idx>=0){if(splitD){discharge=idx===0?splitD.a:splitD.b;if(l?.voyageLoad===0)load=0;}if(splitL){load=idx===0?splitL.a:splitL.b;if(l?.voyageDischarge===0)discharge=0;}if(splitD&&l?.voyageLoad&&quantity.load===l.voyageLoad&&active.length===2){const other=active[1-idx];if(!(other.quantityReadings??[]).some(r=>r.text.includes('/')))load=l.voyageLoad;}if(splitD&&l?.voyageLoad&&idx>=0&&load===null){const other=active[1-idx];const q=resolveQuantityEvidence(other.quantityReadings??[],l.quantityReadings??[]);if(q.load===l.voyageLoad&&!(c.quantityReadings??[]).some(r=>r.text.includes('/')))load=0;}}
    if(c.quantityUnknown){discharge=null;load=null;extra=false;}
    const clock=(d:string,t:string)=>d&&t?+d.slice(5,7)+'/'+ +d.slice(8)+' '+t:'미정';
-   const conflict=timingLower&&l?.berth!=null&&l.berth!==berth?' · 하단 접안 선석 상이(상단 '+berth+'번 / 하단 '+l.berth+'번 판독, 확인 필요) · 하단 TOP 접안 '+clock(l.date,l.berthTime)+' · 이안 '+clock(l.departureDate,l.departure):!timingLower&&list.length?' · 동일 선박 항차·날짜 대조 필요':'';
-   result.push({...c,discharge,load,extra,lower:l??undefined,useLowerTimes:!!timingLower,resolvedName:name,source:name?(c===group[0]?source:'continuation'):'unknown',pilot,berthTime,departure,previousDayPlanned,reason:(!name?'선박명 자동 확인 불가':(l?'TOP 상·하단 선박 이름 대조':'TOP 선박명 판독')+conflict+(!c.quantityUnknown&&(quantity.evidence.length||cross.evidence.length||splitD||splitL)?' · AI 수량 교차 확인':''))+(c.quantityUnknown?' · TOP 원문 TBA(수량 미정)':'')});
+   const conflict=timingLower&&l?.berth!=null&&l.berth!==berth?' · 하단 접안 선석 상이(상단 '+berth+'번 / 하단 '+l.berth+'번 판독, 확인 필요) · 하단 TOP 접안 '+clock(l.date,l.berthTime)+' · 이안 '+clock(l.departureDate,l.departure):!timingLower&&!etaLower&&list.length?' · 동일 선박 항차·날짜 대조 필요':'';
+   result.push({...c,discharge,load,extra,lower:l??undefined,useLowerTimes:!!timingLower,useLowerEta:etaLower,resolvedName:name,source:name?(c===group[0]?source:'continuation'):'unknown',pilot,berthTime,departure,previousDayPlanned,reason:(!name?'선박명 자동 확인 불가':(l?'TOP 상·하단 선박 이름 대조':'TOP 선박명 판독')+conflict+(!c.quantityUnknown&&(quantity.evidence.length||cross.evidence.length||splitD||splitL)?' · AI 수량 교차 확인':''))+(c.quantityUnknown?' · TOP 원문 TBA(수량 미정)':'')});
   }
  }
  return result;
 }
 export function draftShip(cell:MatchedCell,base:Ship,index:number):Ship{
- const l=cell.lower;return {...base,berth:cell.berth,name:cell.resolvedName||'선박명 미확인 ('+cell.berth+'번 '+index+')',pilot:cell.pilot,berthTime:cell.berthTime,departure:cell.departure,previousDayPlanned:cell.previousDayPlanned,topRemarks:cell.remarks??[],discharge:cell.discharge,load:cell.load,extra:cell.extra,unclassified:cell.hh??null,equipmentScope:cell.hh!==null&&cell.hh!==undefined?'day':'unknown',rCount:cell.rCount??null,sourceHint:cell.reason,...(l?{etaDate:cell.useLowerTimes?l.etaDate??'':'',etaTime:cell.useLowerTimes?l.etaTime??'':'',etbDate:cell.useLowerTimes?l.date||'':'',etbTime:cell.useLowerTimes?l.berthTime||'':'',etdDate:cell.useLowerTimes?l.departureDate||'':'',etdTime:cell.useLowerTimes?l.departure||'':'',voyageDischarge:l.voyageDischarge??null,voyageLoad:l.voyageLoad??null,voyageExtra:!!l.voyageExtra,voyageTba:!!l.voyageTba,lastPortDate:l.lastPortDate??'',lastPortTime:l.lastPortTime??''}:{})};
+ const l=cell.lower;return {...base,berth:cell.berth,name:cell.resolvedName||'선박명 미확인 ('+cell.berth+'번 '+index+')',pilot:cell.pilot,berthTime:cell.berthTime,departure:cell.departure,previousDayPlanned:cell.previousDayPlanned,topRemarks:cell.remarks??[],discharge:cell.discharge,load:cell.load,extra:cell.extra,unclassified:cell.hh??null,equipmentScope:cell.hh!==null&&cell.hh!==undefined?'day':'unknown',rCount:cell.rCount??null,sourceHint:cell.reason,...(l?{etaDate:(cell.useLowerEta??cell.useLowerTimes)?l.etaDate??'':'',etaTime:(cell.useLowerEta??cell.useLowerTimes)?l.etaTime??'':'',etbDate:cell.useLowerTimes?l.date||'':'',etbTime:cell.useLowerTimes?l.berthTime||'':'',etdDate:cell.useLowerTimes?l.departureDate||'':'',etdTime:cell.useLowerTimes?l.departure||'':'',voyageDischarge:l.voyageDischarge??null,voyageLoad:l.voyageLoad??null,voyageExtra:!!l.voyageExtra,voyageTba:!!l.voyageTba,lastPortDate:l.lastPortDate??'',lastPortTime:l.lastPortTime??''}:{})};
 }
 
 // Keep the lower register's entire itinerary distinct from date-specific work.

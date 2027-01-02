@@ -43,7 +43,7 @@ self.addEventListener('fetch',event=>{
   if(navigation){
     event.respondWith((async()=>{
       try{
-        const response=await fetch(request);
+        const response=await fetch(request,{cache:'no-store'});
         if(usable(response)){
           // Keep this version's complete shell until the new version installs.
           return response;

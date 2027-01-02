@@ -39,6 +39,6 @@ if(!assets.some(name=>name.endsWith('.js'))||!assets.some(name=>name.endsWith('.
 const sw=path.join(dist,'sw.js');
 const template=readFileSync(sw,'utf8');
 if(!template.includes('__BUILD_VERSION__')||!template.includes('/*__BUILD_ASSETS__*/ []'))throw new Error('Service worker build markers missing');
-const buildFingerprint=createHash('sha256').update(JSON.stringify(readdirSync(path.join(dist,'assets')).sort())).digest('hex').slice(0,12);
+const buildFingerprint=createHash('sha256').update(JSON.stringify(readdirSync(path.join(dist,'assets')).sort())).update(template).update(readFileSync(path.join(dist,'index.html'))).update(readFileSync(path.join(dist,'manifest.webmanifest'))).digest('hex').slice(0,12);
 writeFileSync(sw,template.replace('__BUILD_VERSION__',version+'-'+buildFingerprint).replace('/*__BUILD_ASSETS__*/ []',JSON.stringify(assets)));
 

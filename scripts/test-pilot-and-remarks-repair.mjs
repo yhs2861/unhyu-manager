@@ -15,7 +15,7 @@ assert.equal(formatCallTime(matchCallTimes(ship,'2031-01-03',[row('2031-01-01','
 // TOP first and a single official warning: a synthetic discrepancy.
 const {compareTopSchedule}=await import(url('topComparison'));
 const captured={...ship,berth:4,etbDate:'2031-01-01',etbTime:'20:30',etdDate:'2031-01-03',etdTime:'18:00',pilot:'22:00'};
-const cmp=compareTopSchedule(captured,'2031-01-01',[row('2031-01-01','in','22:00'),row('2031-01-03','out','19:00')]);assert.equal(formatCallTime(cmp.berth),'1/1 20:30');assert.equal(formatCallTime(cmp.leave),'1/3 18:00');assert.ok(cmp.reasons.includes('TOP 접안 예정 이후 입항 도선'));assert.ok(cmp.reasons.includes('TOP 이안 예정과 차이'));assert.equal(formatCallTime(cmp.officialIn),'1/1 22:00');assert.equal(formatCallTime(cmp.officialOut),'1/3 19:00');
+const cmp=compareTopSchedule(captured,'2031-01-01',[row('2031-01-01','in','22:00'),row('2031-01-03','out','19:00')]);assert.equal(formatCallTime(cmp.berth),'1/1 20:30');assert.equal(formatCallTime(cmp.leave),'1/3 18:00');assert.equal(cmp.incomingDifference,false);assert.ok(cmp.reasons.includes('TOP 이안 예정과 차이'));assert.equal(formatCallTime(cmp.officialIn),'1/1 22:00');assert.equal(formatCallTime(cmp.officialOut),'1/3 19:00');
 const good=compareTopSchedule(captured,'2031-01-01',[row('2031-01-01','in','19:00'),row('2031-01-03','out','17:30')]);assert.equal(good.reasons.length,0);
 const differentBerth=compareTopSchedule(captured,'2031-01-01',[row('2031-01-01','in','22:00','GRAND EAGLE',5)]);assert.equal(differentBerth.officialBerth,5);assert.ok(differentBerth.reasons.includes('선석 차이'));assert.equal(captured.berth,4);
 assert.equal(compareTopSchedule(captured,'2031-01-01',[]).reasons.length,0);
@@ -68,3 +68,22 @@ assert.equal(shipStatusLabel(example,'2031-01-02',Date.parse('2031-01-02T05:00:0
 assert.equal(shipStatusLabel(example,'2031-01-02',now).text,'접안 중(TOP 기준)');
 assert.equal(shipStatusLabel({...example,berthTime:''},'2031-01-03',now).text,'계속 작업 예정'); // upcoming date: no assertion of actual arrival
 const otherBerth=compareTopSchedule(saved40,'2031-01-02',[row('2031-01-02','out','22:10','DONG-A GLAUCOS',6)]);assert.ok(otherBerth.reasons.includes('선석 차이'));
+
+// Equal/missing/ambiguous ETA or POB is not a discrepancy. Only a real
+// TOP/official difference renders the corresponding field, not the other ones.
+const outSame=row('2031-01-03','out','18:00','GLOVIS SUN',4);
+const onlyEta=compareTopSchedule(example,'2031-01-02',[officialSeven,outSame]);
+assert.deepEqual([onlyEta.incomingDifference,onlyEta.outgoingDifference,onlyEta.berthDifference],[true,false,false]);
+const berthOnly=compareTopSchedule(example,'2031-01-02',[{...officialSix,berth:5},{...outSame,berth:5}]);
+assert.deepEqual(berthOnly.reasons,['선석 차이']);
+assert.deepEqual([berthOnly.incomingDifference,berthOnly.outgoingDifference,berthOnly.berthDifference],[false,false,true]);
+const both=compareTopSchedule(example,'2031-01-02',[{...officialSeven,berth:5},{...outSame,berth:5}]);
+assert.deepEqual(both.reasons,['선석 차이','TOP 도선 예정과 차이']);
+assert.deepEqual(compareTopSchedule({...example,etaDate:'',etaTime:'',etbDate:'',etbTime:'',etdDate:'',etdTime:''},'2031-01-02',[officialSeven,outSame]).reasons,[]);
+assert.deepEqual(compareTopSchedule(example,'2031-01-02',[{...officialSix,pob:null},{...outSame,pob:null}]).reasons,[]);
+assert.deepEqual(compareTopSchedule(example,'2031-01-02',[officialSix,officialSeven]).reasons,[]);
+assert.deepEqual(compareTopSchedule({...example,etaDate:'',etaTime:''},'2031-01-02',[{...officialSeven,pob:'09:00'}]).reasons,[]);
+assert.deepEqual(compareTopSchedule(example,'2031-01-02',[officialSix,{...outSame,pob:'19:00'}]).reasons,['TOP 이안 예정과 차이']);
+const delayedKnown=compareTopSchedule(example,'2031-01-02',[{...officialSix,date:'2031-01-03'}]);assert.deepEqual(delayedKnown.reasons,['TOP 도선 예정과 차이']);
+const etaOnly=compareTopSchedule({...example,etbDate:'',etbTime:'',etdDate:'',etdTime:''},'2031-01-02',[officialSeven]);assert.equal(etaOnly.eta.time,'06:00');assert.equal(etaOnly.berth,null);assert.deepEqual(etaOnly.reasons,['TOP 도선 예정과 차이']);
+console.log('TOP priority, field-specific official discrepancies, missing/ambiguous data and independent ETA verified.');
