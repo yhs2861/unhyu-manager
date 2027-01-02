@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T12:40:42.405501+09:00",
+  "updatedAt": "2027-01-02T14:40:36.717004+09:00",
   "source": "여수항도선사회 도선예보",
   "checkedDates": [
     "2026-12-31",
@@ -100,20 +100,48 @@
     },
     {
       "date": "2027-01-03",
+      "name": "GLOVIS LINK",
+      "berth": 4,
+      "direction": "in",
+      "pob": "20:00"
+    },
+    {
+      "date": "2027-01-03",
       "name": "GLOVIS CHORUS",
       "berth": 7,
       "direction": "out",
       "pob": "20:00"
     },
     {
+      "date": "2027-01-03",
+      "name": "LEO SPIRT",
+      "berth": 5,
+      "direction": "in",
+      "pob": "21:00"
+    },
+    {
       "date": "2027-01-04",
+      "name": "GLOVIS LINK",
+      "berth": 4,
+      "direction": "out",
+      "pob": "16:00"
+    },
+    {
+      "date": "2027-01-04",
+      "name": "LEO SPIRT",
+      "berth": 5,
+      "direction": "out",
+      "pob": "18:00"
+    },
+    {
+      "date": "2027-01-05",
       "name": "GLOVIS CENTURY",
       "berth": 6,
       "direction": "in",
       "pob": null
     },
     {
-      "date": "2027-01-04",
+      "date": "2027-01-05",
       "name": "GLOVIS CENTURY",
       "berth": 6,
       "direction": "out",
