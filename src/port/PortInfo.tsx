@@ -73,7 +73,7 @@ export function PortHomeCards(){
   <button type="button" className="port-home-card weather-home-card" onClick={()=>navigate('/port-weather')}><span className="port-icon weather"><MarineIcon name={weather?weatherIcon(weather.condition,date,new Date(weather.validAt).toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",hour12:false})):"weather"}/></span><div><b>광양항 기상</b>{weather?<span className="port-home-data"><strong>{weather.temp}<small>°C</small></strong><span>{weather.direction}{weather.direction==='정온'?'':'풍'} {weather.wind}m/s</span></span>:<small>풍속 · 강수 · 시간대별 예보</small>}{!DEMO&&(weatherStatus.issue==='delayed'||weatherStatus.issue==='unavailable')&&<small className="port-feed-delay">기상 자료 {weatherStatus.issue==='delayed'?'지연':'연결 확인 필요'}</small>}</div><span className="port-card-chevron"><MarineIcon name="chevron"/></span></button>
  </section>;
 }
-function Heading({title}:{title:string}){const nav=useNavigate();return <header className="port-heading"><button type="button" aria-label="홈으로" onClick={()=>nav('/')}><MarineIcon name="back"/></button><h1>{title}</h1></header>;}
+function Heading({title,action}:{title:string;action?:{label:string;ariaLabel:string;onClick:()=>void;active?:boolean}}){const nav=useNavigate();return <header className={"port-heading"+(action?' port-heading-with-action':'')}><button type="button" aria-label="홈으로" onClick={()=>nav('/')}><MarineIcon name="back"/></button><h1>{title}</h1>{action&&<button type="button" className="port-heading-action" aria-label={action.ariaLabel} aria-pressed={!!action.active} onClick={action.onClick}>{action.label}</button>}</header>;}
 function Days({offset,setOffset}:{offset:number;setOffset:(v:number)=>void}){return <div className="port-tabs" aria-label="날짜 선택"><button type="button" aria-pressed={offset===0} onClick={()=>setOffset(0)}>오늘</button><button type="button" aria-pressed={offset===1} onClick={()=>setOffset(1)}>내일</button></div>;}
 function TopSchedule({ship,date,pilotFeed}:{ship:Ship;date:string;pilotFeed?:PilotFeed|null}){
  const c=compareTopSchedule(ship,date,pilotFeed?.rows??[]);
@@ -200,7 +200,7 @@ function RepairRemarks({role,meta}:{role:Role;meta:TopPublication}){
  }
  return <><button className="port-secondary" type="button" disabled={!!progress} onClick={()=>void repair()}>저장된 TOP 비고 다시 인식</button>{progress&&<p role="status">{progress} {!progress.includes('저장 중')&&<button type="button" className="port-secondary" onClick={()=>{controller.current?.abort();controller.current=null;setProgress('');setMessage('보강을 취소했습니다.');}}>취소</button>}</p>}{message&&<p role="status">{message}</p>}</>;
 }
-function AdminPanel({plan,date,role,meta}:{plan:Plan|null;date:string;role:Role;meta:TopPublication|null}){
+function AdminPanel({plan,date,role,meta,adminName,onLogout}:{plan:Plan|null;date:string;role:Role;meta:TopPublication|null;adminName:string;onLogout:()=>void}){
  const [batchOpened,setBatchOpened]=useState(false);
  const expected=useRef<ManualEditVersion>({planUpdatedAt:null,topRevision:null});
  const [memberBusy,setMemberBusy]=useState('');
@@ -236,10 +236,10 @@ function AdminPanel({plan,date,role,meta}:{plan:Plan|null;date:string;role:Role;
  <details className="port-member-list"><summary>동료 권한 관리 · 조회 허용 {members.filter(m=>m.role==='reader').length}건 · 대기 {members.filter(m=>m.role==='pending').length}명</summary>
  <h3>가입 승인 대기</h3>{members.filter(m=>m.role==='pending').map(m=><div className="port-member-row" key={m.uid}><div><b>{m.name||'이름 없음'}</b><small>{m.email}</small></div><button className="port-secondary" disabled={!!memberBusy} type="button" onClick={()=>void changeMember(m,'approve')}>승인</button></div>)}{!members.some(m=>m.role==='pending')&&<p className="port-muted">대기 중인 신청 없음</p>}
  <h3>조회 허용 직원</h3><p className="port-muted">코드 인증 이름은 직원이 직접 입력한 이름입니다. 같은 직원의 여러 기기는 각각 표시됩니다.</p>{members.filter(m=>m.role==='reader').map(m=><div className="port-member-row" key={m.uid}><div><b>{m.name||'이름 없음'}</b>{m.access==='code'?<><small>코드 인증 · 기기 {m.uid.slice(-6)}</small><small>인증일 {m.registeredAt?new Date(m.registeredAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'미확인'}</small></>:<small>{m.email}</small>}</div><button className="port-secondary" disabled={!!memberBusy} type="button" onClick={()=>void changeMember(m,'revoke')}>권한 해제</button></div>)}{!members.some(m=>m.role==='reader')&&<p className="port-muted">승인된 직원 없음</p>}</details>
+ <div className="port-login port-admin-account"><span>관리자 {adminName}</span><button type="button" onClick={onLogout}>로그아웃</button></div>
  </section>
 }
 export function PortShipsPage(){
- const navigate=useNavigate();
  const [pilotStatus,setPilotStatus]=useState<PilotResult>({feed:null,lastUpdatedAt:null,issue:'unavailable'});useEffect(()=>{let active=true,n=0;const refresh=()=>{const req=++n;void fetchPilotDetailed().then(v=>{if(active&&req===n)setPilotStatus(old=>({...v,lastUpdatedAt:v.lastUpdatedAt??old.lastUpdatedAt}));});};refresh();const id=setInterval(refresh,300000);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{active=false;clearInterval(id);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};},[]);const pilotFeed=pilotStatus.feed;
  const today=dateKst(),[date,setDate]=useState(today),{plan,role,error,user}=usePort(date),[notice,setNotice]=useState(''),[publishedDays,setPublishedDays]=useState<string[]>([]),[latestSource,setLatestSource]=useState('');
  useEffect(()=>watchPlanDays(today,role,(dates,source)=>{setPublishedDays(dates);setLatestSource(source??'');},setNotice),[today,role]);
@@ -252,9 +252,9 @@ export function PortShipsPage(){
  const visiblePlan=approved&&(!meta||meta.days.includes(date))?plan:null;
  const summary=visiblePlan?summarize(visiblePlan.ships,date):null;
  const logged=role!=='guest';
- return <main className="app-shell port-page"><Heading title="선박·작업 정보"/>{DEMO?<p className="port-demo">테스트 화면 · 가상 자료 · 실제 서버 미연결</p>:import.meta.env.VITE_PORT_LIVE_TEST==='1'?<p className="port-demo">비공개 연결 테스트 · 실제 Firebase · 시험 자료만 사용</p>:null}<div className="port-ship-date-range forecast-date-jumps" aria-label="선박 일정 날짜 선택">{days.map(d=><button type="button" key={d} aria-pressed={d===date} onClick={()=>setDate(d)}>{dateLabel(d,today)}</button>)}</div><p className="port-date">{date} · CTN 4~7번 선석 {latestSource?'· 최신 TOP '+latestSource:''}</p>{visiblePlan&&latestSource&&visiblePlan.sourceDate<latestSource&&<p className="port-demo">이 날짜는 이전 TOP 자료입니다. 최신 자료 미반영.</p>}
- {!logged?<StaffAccess/>:<div className="port-login"><span>{displayedRole==='admin'?'관리자':displayedRole==='pending'?'승인 대기':user?.isAnonymous?'접속코드 인증 완료':'동료'} {user?.displayName||''}</span>{!viewer&&<button type="button" onClick={()=>{endPreview(uid);void logout();}}>{user?.isAnonymous?'접속 해제':'로그아웃'}</button>}</div>}
- {viewer?<PreviewBanner uid={uid}/>:role==='admin'&&<button type="button" className="port-preview-start" onClick={()=>{beginPreview(uid,role);navigate('/');}}>직원 화면 미리보기</button>}
+ const previewAction=role==='admin'?{label:viewer?'미리보기 종료':'직원 미리보기',ariaLabel:viewer?'직원 화면 미리보기 종료':'직원 화면 미리보기',active:!!viewer,onClick:()=>{if(viewer)endPreview(uid);else beginPreview(uid,role);}}:undefined;
+ return <main className="app-shell port-page"><Heading title="선박·작업 정보" action={previewAction}/>{DEMO?<p className="port-demo">테스트 화면 · 가상 자료 · 실제 서버 미연결</p>:import.meta.env.VITE_PORT_LIVE_TEST==='1'?<p className="port-demo">비공개 연결 테스트 · 실제 Firebase · 시험 자료만 사용</p>:null}<div className="port-ship-date-range forecast-date-jumps" aria-label="선박 일정 날짜 선택">{days.map(d=><button type="button" key={d} aria-pressed={d===date} onClick={()=>setDate(d)}>{dateLabel(d,today)}</button>)}</div><p className="port-date">{date} · CTN 4~7번 선석 {latestSource?'· 최신 TOP '+latestSource:''}</p>{visiblePlan&&latestSource&&visiblePlan.sourceDate<latestSource&&<p className="port-demo">이 날짜는 이전 TOP 자료입니다. 최신 자료 미반영.</p>}
+ {!logged?<StaffAccess/>:role!=='admin'&&<div className="port-login"><span>{displayedRole==='pending'?'승인 대기':user?.isAnonymous?'접속코드 인증 완료':'동료'} {user?.displayName||''}</span><button type="button" onClick={()=>{endPreview(uid);void logout();}}>{user?.isAnonymous?'접속 해제':'로그아웃'}</button></div>}
  {logged&&role==='pending'&&<section className="port-card"><b>관리자 승인 대기</b><p>Google 로그인은 완료되었습니다. 기존 승인 방식으로 이용하거나 로그아웃 후 직원 접속코드를 입력하세요.</p>{import.meta.env.VITE_PORT_LIVE_TEST==='1'&&user&&<p className="port-muted">관리자 지정용 회원 ID: <button type="button" className="port-secondary" onClick={()=>navigator.clipboard.writeText(user.uid).then(()=>setNotice('회원 ID 복사 완료')).catch(()=>setNotice(user.uid))}>복사</button></p>}</section>}
  {approved&&<p className={pilotStatus.issue==='none'?'port-muted':'port-demo'}>{pilotFeed?'TOP 기준 · 도선사회 대조 '+updateLabel(pilotFeed.updatedAt)+(pilotStatus.issue==='partial'?' · 일부 날짜 조회 실패':''):'공식 도선예보 '+(pilotStatus.issue==='delayed'?'갱신 지연':'연결 확인 필요')+' · TOP 예정 자료 표시'+(pilotStatus.lastUpdatedAt?' · 마지막 자료 '+updateLabel(pilotStatus.lastUpdatedAt):'')}{pilotFeed&&!pilotFeed.checkedDates.includes(date)&&' · 이 날짜의 공식 예보 미확인'}</p>}
  {approved&&meta&&<OriginalCapture role={role} meta={meta}/>}
@@ -267,7 +267,7 @@ export function PortShipsPage(){
 
  </>}
  {approved&&!visiblePlan&&<p className="port-card">선택한 날짜의 작업표가 아직 게시되지 않았습니다.</p>}
- {displayedRole==='admin'&&<AdminPanel key={date} plan={visiblePlan} date={date} role={role} meta={meta}/>}
+ {displayedRole==='admin'&&<AdminPanel key={date} plan={visiblePlan} date={date} role={role} meta={meta} adminName={user?.displayName||''} onLogout={()=>{endPreview(uid);void logout();}}/>}
  <a className="port-source" href="http://www.yspilot.co.kr/forecast/status" target="_blank" rel="noreferrer">공식 여수항도선사회 도선예보 ↗</a>
  {(error||notice)&&<p role="alert">{error||notice}</p>}</main>;
 }

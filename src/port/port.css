@@ -105,3 +105,13 @@
 .port-home-heading{gap:4px 8px;flex-wrap:wrap}
 .port-home-heading .port-preview-inline{display:inline-flex;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-height:32px;margin:0 0 0 auto;padding:4px 9px;font-size:.76rem;line-height:1.25;white-space:nowrap;border-radius:8px}
 .port-home-heading:has(.port-preview-inline)>small{flex:0 1 auto;margin-left:auto}
+
+/* Compact administrator actions: keep the view/date when toggling preview. */
+.port-page .port-heading.port-heading-with-action{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px;align-items:center;justify-content:stretch}
+.port-page .port-heading.port-heading-with-action>button[aria-label="홈으로"]{position:static;width:44px;height:44px}
+.port-page .port-heading.port-heading-with-action h1{font-size:clamp(1.02rem,4.6vw,1.35rem);white-space:nowrap;justify-self:center;min-width:0}
+.port-page .port-heading.port-heading-with-action .port-heading-action{position:static;display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:36px;padding:5px 8px;border:1px solid #c7e2db;border-radius:9px;background:#eaf6f3;color:#116e67;font:inherit;font-size:.75rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.port-page .port-heading.port-heading-with-action .port-heading-action[aria-pressed="true"]{background:#087c77;border-color:#087c77;color:#fff}
+.port-admin .port-admin-account{border-top:1px solid #d9e6e6;margin-top:12px;padding-top:12px;gap:8px}
+.port-admin-account span{min-width:0;overflow-wrap:anywhere}
+.port-admin-account button{flex:0 0 auto;min-height:36px}
